@@ -1,3 +1,8 @@
+> **Historical.** This guide was written for the NestJS API, which has since been folded into
+> the Next.js app. The flow is the same (presign, browser PUT, complete), but the code now lives
+> in `lib/server/asset/` and uses the AWS SDK so it runs on Vercel; see the README's
+> "Image storage" section for current setup.
+
 # S3 Assets Integration Learning Guide
 
 This guide documents how to add product-image storage to Doxa using:

@@ -4,10 +4,11 @@
 
 **Status:** Fixed
 **Severity:** Medium (endpoint is admin-only, authenticated `SUPER_ADMIN`/`EDITOR`, not public input)
-**Files:** `nest-backend/src/asset/asset-url-guard.ts`, `nest-backend/src/asset/asset.service.ts` (`importFromUrl`)
+**Files:** `lib/server/asset/url-guard.ts`, `lib/server/asset/service.ts` (`importFromUrl`)
+(originally `nest-backend/src/asset/*`, ported to the Next.js app with the same behaviour)
 
-Automated commit review flagged SSRF risk in the `POST /asset/uploads/from-url` flow, which
-fetches an admin-supplied URL server-side and writes the bytes to MinIO. The original guard
+Automated commit review flagged SSRF risk in the `POST /asset/uploads/from-url` flow (now `/api/asset/uploads/from-url`),
+which fetches an admin-supplied URL server-side and writes the bytes to object storage. The original guard
 (`assertPublicHttpUrl`) only checked the literal hostname string against a denylist, which had
 three gaps:
 
@@ -32,6 +33,6 @@ three gaps:
 
 **Residual risk (accepted):** not fully DNS-rebinding-proof - a resolver that returns a public
 IP at guard-check time and a private one a moment later at `fetch`-connect time could still slip
-through, since Bun's `fetch` does its own resolution without IP pinning. Given the endpoint
+through, since `fetch` does its own resolution without IP pinning. Given the endpoint
 requires authenticated admin access (not public/anonymous input), this residual risk was judged
 acceptable rather than adding a custom low-level HTTP client with IP pinning.

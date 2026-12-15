@@ -32,11 +32,11 @@ collector-grade detail.
 
 ## Operating Context
 
-- Two-service architecture: NestJS + Prisma + PostgreSQL backend (`nest-backend/`) owns
-  catalog, inventory, orders, and payments; the Next.js app (`web/`) is a thin,
-  fast presentation layer for both the storefront and the admin panel.
-- Product imagery is stored in MinIO (S3-compatible) on a shared VPS and served through
-  `next/image`.
+- Single Next.js app deployed on Vercel: the storefront, the admin panel and the JSON
+  API (route handlers over Prisma + PostgreSQL) ship together and own catalog, inventory,
+  and, later, orders and payments.
+- Product imagery is stored in an S3-compatible bucket (Cloudflare R2 suggested; the
+  original MinIO bucket still works) and served through `next/image`.
 - Real supplier(s) are already lined up as the inventory source; current catalog data in
   the database is still fixture/seed data pending backfill from that sourcing.
 - Launch shipping is single-region: Ethiopia, primarily Addis Ababa, with broader

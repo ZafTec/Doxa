@@ -1,0 +1,236 @@
+<!-- BEGIN:nextjs-agent-rules -->
+# This is NOT the Next.js you know
+
+This version has breaking changes - APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+<!-- END:nextjs-agent-rules -->
+
+---
+
+# Doxa - Architecture & Conventions
+
+This file is the canonical memory for the app. Backend contract rules live in
+`docs/backend-conventions.md`. Update it whenever a decision below changes.
+
+## Product
+
+Ecommerce storefront. Watches first, additional categories later. One Next.js app owns everything: the storefront, the admin panel, and the JSON API (`app/api/*` route handlers over `lib/server/*`). It deploys to Vercel as a single project. Cart UX stays client-side.
+
+## Stack
+
+| Concern        | Choice                                    |
+| -------------- | ----------------------------------------- |
+| Framework      | Next.js 16 (App Router), React 19         |
+| Package mgr    | **bun** - always prefer `bun add`, `bunx` |
+| Styling        | Tailwind v4 (`@tailwindcss/postcss`)      |
+| State (client) | Zustand                                   |
+| Forms          | react-hook-form + zod (`@hookform/resolvers/zod`) |
+| HTTP (client)  | axios                                     |
+| HTTP (server)  | native `fetch` (Next-extended)            |
+| Database       | PostgreSQL + Prisma 7 (`@prisma/adapter-pg`) |
+| Images         | `next/image` + S3-compatible bucket (R2/MinIO) |
+
+## Data fetching - read this before writing any fetch code
+
+**Default to Server Components for reads.** Catalog/category/PDP data is read on the server through `lib/api/endpoints/items.ts` / `categories.ts`, which call `lib/server/*` straight against the database. There is no HTTP hop from a server component to our own API.
+
+- Cached reads live in `lib/server/catalog.ts` (`unstable_cache` with tags `items`, `item:<id>`, `categories`). Pass `{ revalidate: 0 }` to `itemsApi`/`categoriesApi` to bypass the cache (admin screens do).
+- Every admin write route calls `invalidateItems()` / `invalidateCategories()` so the storefront shows the change on the next request.
+- Client mutations & authenticated reads-from-client: `lib/api/client.ts` (axios, `baseURL: "/api"`, same origin, so the session cookie rides along).
+- Route handlers wrap their body in `handler()` from `lib/server/http.ts`: throw `ApiError` (or the `badRequest`/`forbidden`/... helpers) and Zod errors, and they come back as `{ statusCode, message, error }` JSON.
+- Pages that read the DB with no request-time input need `export const dynamic = "force-dynamic"` or a cache wrapper, or the build tries to prerender them (the admin layout already forces dynamic).
+
+## Auth
+
+The storefront itself is still guest-only in v1: no customer login, no `useSessionStore`. Cart lives entirely in `localStorage`.
+
+**Admin auth exists** (`app/admin/`), separate from the storefront: Google OAuth only, no
+passwords. Admins are an allowlist - a Google sign-in only succeeds if the email already
+exists as an `AdminUser` row (added via `/admin/users/new`, SUPER_ADMIN only). Session is a
+single httpOnly HS256 JWT cookie (`access_token`, ~7 days) set by
+`/api/auth/google/callback`; there's no refresh-token flow - `lib/server/auth/session.ts`
+re-reads the `AdminUser` row on every request instead, so revoking access or changing a
+role takes effect on the admin's next request.
+
+- `app/admin/login` - plain link to `/api/auth/google` (full navigation, not axios - OAuth
+  needs a real browser redirect chain). That route sets a short-lived `oauth_state` cookie
+  the callback checks.
+- `app/admin/(protected)/layout.tsx` - the auth gate (`authApi.me()`); redirects to
+  `/admin/login` when signed out. Must stay a sibling of (not a parent of)
+  `app/admin/login` or the redirect loops.
+- `proxy.ts` (Next 16's renamed middleware) - cheap defense-in-depth only (redirects when
+  the `access_token` cookie is absent); it does not verify the JWT.
+- Route handlers guard themselves with `requireEditor()` / `requireSuperAdmin()` from
+  `lib/server/auth/session.ts`. Server-side admin reads (`auth.ts`, `admin-users.ts`,
+  `assets-admin.ts`) do the same check before touching the DB. They're `server-only` and
+  NOT in the shared `lib/api` barrel. Mutations from the browser: `*-client.ts` siblings
+  using `lib/api/client.ts`.
+
+## Catalog data model (web view)
+
+Backend models are `Item`, `ItemVariant`, `Category` (see `prisma/schema.prisma`). **`Item` is a wrapper; `ItemVariant` is the product the shopper picks** (color, stock, price, content, and assets). The web mirrors the backend's explicit response DTOs in `lib/api/endpoints/types.ts`.
+
+- `GET /item` returns `ItemListItem[]` in a pagination envelope, including category, price-ordered variants, and each variant's asset URL objects.
+- `GET /item/:id` returns `ItemDetails`. Variant-specific `name`, `description`, `price`, stock, and `assets` stay on each `ItemDetailsVariant`; never flatten the first variant onto the parent item.
+- The PDP keeps the selected variant in `ProductDetails`, then drives the gallery, purchase panel, specs, and cart snapshot from that one selection.
+- **`pageNumber` is 0-indexed** in `Paginated<T>.metadata`. URL params on web should map 1-indexed `?page=2` → backend `pageNumber=1`.
+- **Money is `Int` (minor units)** on `ItemVariant.price`. Web preserves this all the way through to `CartLine.unitPrice`. Never use floats.
+
+## State management (Zustand)
+
+Located in `lib/store/`.
+
+| Store          | Purpose                       | Persisted? |
+| -------------- | ----------------------------- | ---------- |
+| `useCartStore` | Cart lines, totals, mutations | `localStorage` (`doxa.cart`) - `lines` only |
+| `useUiStore`   | Theme, sidebar/drawer state   | `localStorage` (`doxa.ui`) - **only `theme`**; `sidebarOpen` is transient |
+
+Conventions:
+
+- `CartLine` is a **snapshot** of a variant at add-to-cart time (brand/description/color/unitPrice). Catalog edits do not retroactively mutate the cart.
+- Money is **minor units (integers)** on `CartLine.unitPrice`.
+- Persisted stores use `partialize` to avoid serializing methods.
+- Persisted keys are namespaced under `doxa.<feature>`.
+
+## Forms & validation
+
+- `useZodForm(schema, options?)` in `lib/validation/use-zod-form.ts` - generic wrapper around `useForm` that wires `zodResolver` and defaults `mode: 'onTouched'`.
+- Shared schemas live in `lib/validation/schemas.ts`. Login/signup are gone (no auth in v1); address/checkout/payment schemas land when those flows do.
+- Zod v4 is in use - `ZodType<Output, Input>` ordering matters for resolver typing; do not change `useZodForm`'s generics without re-typechecking.
+
+## Design language
+
+Doxa reads as **precision-machined, monochrome, editorial** - zero border-radius on
+every structural surface, borders (never shadows) for containment, and wide-tracked
+uppercase micro-labels for anything secondary. This is the whole language; extend it,
+don't add to it. Reusable primitives for it live in `app/components/ui/`.
+
+**All design tokens live in `app/globals.css`** - never inline hex values in components,
+never use `bg-[var(--background)]` arbitrary syntax.
+
+- Tokens are declared as CSS vars on `:root` (light) and `.dark` (dark mode), then
+  exposed to Tailwind via `@theme inline`. Semantic tokens: `background`, `foreground`,
+  `muted`, `muted-foreground`, `border`, `accent`, `accent-foreground`. Use them through
+  Tailwind utilities: `bg-background`, `text-foreground`, `border-border`, `bg-muted`,
+  `text-muted-foreground`, `bg-accent text-accent-foreground`.
+- Manual dark mode is wired via `@custom-variant dark (&:where(.dark, .dark *))`. The
+  `dark` class on `<html>` is toggled by (a) an inline `<head>` script that runs
+  pre-paint to avoid FOUC, and (b) `ThemeEffect` which reaffirms after hydration and
+  subscribes to `prefers-color-scheme` when `theme === "system"`.
+- **No semantic color.** There is no red/green/amber anywhere in the system, including
+  for errors and destructive actions - deliberate, not an oversight. State is signaled
+  through weight, underline, opacity and fill, never hue: form errors are
+  `text-foreground underline decoration-2 underline-offset-2`; disabled is
+  `opacity-40 cursor-not-allowed`; a selected/active state is `border-accent` (plus
+  `bg-accent text-accent-foreground` when it must read as "on"). If a future page
+  genuinely needs a severity color (e.g. a live inventory alert), raise it as a design
+  decision first rather than reaching for `red-500`.
+- **Typography:** primary is **Mona Sans** loaded via `next/font/google` (`Mona_Sans`)
+  and exposed as `--font-sans`. Mono is **Geist Mono** as `--font-mono`. The Tailwind
+  `--font-sans` / `--font-mono` chains add a professional system-UI fallback
+  (`ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`
+  and `ui-monospace, SFMono-Regular, Menlo, "Courier New", monospace`) so text stays
+  sharp before the webfont arrives and on rendering failures.
+  - Headlines: `font-semibold`, tight/negative tracking (`tracking-tight` or
+    `tracking-[-0.02em]`), tight leading. Sizes run from `text-2xl` (admin page titles)
+    up to the hero's `text-[56px]`.
+  - Body: `text-sm` or `text-base`, `text-muted-foreground` for secondary copy,
+    `leading-[1.55]` for anything longer than a line.
+  - Eyebrow/micro-label (brand kickers, section labels, stock/status text, table
+    headers): always `text-[11px] font-medium uppercase tracking-[0.08em]
+    text-muted-foreground` - use the `<Eyebrow>` primitive rather than retyping this.
+  - Numerals (price, quantity, counts) always get `tabular-nums`.
+- **Radius:** flat by default. Buttons, inputs, cards, chips, panels: **no radius at
+  all**. The only rounded things are icon-only affordances (`IconButton`, Tailwind's
+  default `rounded`, ~4px) and circular swatches/avatars (`rounded-full`). If something
+  new wants a radius beyond those two cases, it's off-language.
+- **Containment:** a 1px `border-border` is the only way to box something in. There are
+  no shadows anywhere in the system - don't add `shadow-*` utilities.
+- **Motion:** `transition-colors` for hover states that only change color/background;
+  `transition` (or `transition-opacity`) where a primary button's hover fades opacity.
+  Durations: default (150ms) for hover/focus feedback, `duration-500` for large-surface
+  moments (the product-card image zoom on hover is the reference).
+- **Focus:** handled once, globally, in `globals.css` - a `:focus-visible { outline: 2px
+  solid var(--accent); outline-offset: 2px }` base rule. Don't add per-component focus
+  styles; if the default outline looks wrong somewhere, fix the base rule, not the
+  component.
+- **Buttons have two registers**, both real, don't blend them:
+  1. *Prominent CTA* - normal-case, `text-sm font-medium` (hero CTA, "Add to bag").
+     Use `<Button>` / `buttonVariants()` from `ui/button.tsx` (variants
+     `primary`/`secondary`/`ghost`, sizes `sm`/`md`/`lg` = `h-9`/`h-12`/`h-14`).
+  2. *Compact action* - `text-xs font-medium uppercase tracking-[0.08em]` (admin
+     toolbar actions like "New item", row actions like "Remove"). This is typographic,
+     not a button component - it's the same treatment as `<Eyebrow>` on an interactive
+     element; don't force it through `<Button>`, which is normal-case only.
+- **Primitives** (`app/components/ui/`): `Button`/`buttonVariants`, `IconButton`,
+  `Input`/`Textarea`/`Select` (+ `inputClassName`/`inputClassNameCompact`),
+  `Badge`/`badgeVariants` (the active-filter chip pattern - `subtle`/`outline`/`solid`),
+  `Card` (a bordered panel, no shadow), `Eyebrow`/`eyebrowClassName`. Reach for these
+  before writing a new inline class string; if a pattern repeats a third time outside
+  `ui/`, promote it into one instead.
+- To add a new token: declare it on `:root` and `.dark`, expose it under `@theme inline`
+  (e.g. `--color-success: var(--success)`), then use `bg-success` etc. in components -
+  but see "No semantic color" above before adding a hue.
+
+## Images & CDN
+
+- Product images live in an S3-compatible bucket (Cloudflare R2 suggested, MinIO still
+  works) behind `lib/server/asset/storage.ts` (AWS SDK v3). Uploads go browser -> bucket via
+  presigned PUT, then `/api/asset/uploads/complete` records them.
+- `next.config.ts` allows the host of `ASSET_PUBLIC_BASE_URL` for `next/image` and exposes
+  it as `NEXT_PUBLIC_ASSET_HOST` for the admin asset manager. `storage.zaftech.co` stays
+  allowed so images uploaded to the old MinIO bucket keep rendering.
+- Legacy Cloudinary/Google-hosted placeholder patterns remain in `next.config.ts` for
+  pre-migration seed data (`Asset.key === null`); drop them once all rows are backfilled.
+- Always use `next/image` for product imagery - never raw `<img>`, except for the throwaway
+  URL-import confirmation preview in the admin asset manager (an arbitrary external host
+  that `next/image` can't optimize).
+- URL imports go through the SSRF guard in `lib/server/asset/url-guard.ts`; see
+  `SECURITY-FINDINGS.md` before touching it.
+
+## Project layout
+
+```
+proxy.ts                       Admin route cookie-presence check (see Auth section)
+prisma/                        schema.prisma, migrations/, seed.ts (client generates into prisma/generated/)
+app/
+  (storefront)/                Guest-only storefront, wrapped in SiteHeader/Sidebar/Cart/Footer
+  admin/                       Admin panel - no storefront chrome
+    login/                      Public: Google sign-in link
+    (protected)/                Auth-gated via layout.tsx; force-dynamic
+  api/                         JSON API route handlers (item, category, asset, admin-user, auth)
+  components/                  Shared UI (ui/ primitives, catalog/, pdp/, header, footer, cart)
+lib/
+  server/                      Server-only logic, framework-light so it unit-tests under bun
+    db.ts                       Lazy Prisma client singleton (pooled DATABASE_URL)
+    http.ts, errors.ts          handler() wrapper, ApiError helpers, body/query parsing
+    catalog.ts                  Cached catalog reads + tag invalidation
+    auth/                       Google OAuth, JWT (jose), session guards
+    item/, category/, admin-user/, asset/   Zod schemas, DTO mappers, services (+ *.test.ts)
+  api/
+    client.ts                   axios instance for browser mutations (baseURL /api)
+    endpoints/
+      types.ts                  Wire contracts shared by server and client
+      items.ts, categories.ts   Server-side catalog reads (server-only)
+      auth.ts, admin-users.ts, assets-admin.ts   Admin reads, server-only, session-checked
+      *-client.ts               Browser mutations used by admin forms
+  upload/                      File-upload state machine (presign -> PUT -> complete)
+  store/                       Zustand stores (cart, ui)
+  validation/                  useZodForm + shared zod schemas + admin-schemas.ts
+```
+
+## Commit & workflow conventions
+
+- One-line, imperative commit subjects. No co-author trailers requested by the repo owner.
+- Commit per logical step rather than batching unrelated changes.
+- Run `bun run typecheck`, `bun run lint` and `bun run test` before committing; the dev server is usually already running in another terminal - do not start a new one.
+
+## Open questions / TODO
+
+**Server-side:**
+
+- Decide whether the parent `Item` needs its own customer-facing title or whether variant names remain canonical.
+- Backfill legacy seed `Asset` rows (`key === null`) into object storage, or accept they stay externally hosted indefinitely.
+
+**Client-side:**
+
+- Decide whether to adopt TanStack Query for client mutations later; current default is RSC reads + axios point mutations.
