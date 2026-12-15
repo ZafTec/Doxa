@@ -16,7 +16,6 @@ const columns: Array<{ label: string; links: Array<{ label: string; href: string
     links: [
       { label: "Our Story", href: "/about" },
       { label: "Journal", href: "/stories" },
-      { label: "Manufacture", href: "/about#manufacture" },
       { label: "Retailers", href: "/retailers" },
     ],
   },

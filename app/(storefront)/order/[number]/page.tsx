@@ -8,6 +8,7 @@ import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
+  formatEthiopianPhone,
 } from "@/lib/content/commerce";
 import { formatPrice } from "@/lib/util/money";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
@@ -63,7 +64,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       </h1>
       <p className="mb-10 text-sm text-muted-foreground">
         {order.status === "PENDING"
-          ? `We received your order and will call ${order.phone} to confirm delivery.`
+          ? `We received your order and will call ${formatEthiopianPhone(order.phone)} to confirm delivery.`
           : `Status: ${ORDER_STATUS_LABELS[order.status]}.`}{" "}
         Keep this page&apos;s link, or look the order up later with its number and your phone.
       </p>
@@ -138,7 +139,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               Delivering to
             </Eyebrow>
             <p>{order.customerName}</p>
-            <p>{order.phone}</p>
+            <p>{formatEthiopianPhone(order.phone)}</p>
             <p className="text-muted-foreground">
               {order.addressLine}
               <br />

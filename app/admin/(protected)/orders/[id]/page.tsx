@@ -2,7 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
 import { ORDER_TRANSITIONS } from "@/lib/server/order/service";
-import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/content/commerce";
+import {
+  ORDER_STATUS_LABELS,
+  PAYMENT_METHOD_LABELS,
+  PAYMENT_STATUS_LABELS,
+  formatEthiopianPhone,
+} from "@/lib/content/commerce";
 import { formatPrice } from "@/lib/util/money";
 import { Card } from "@/app/components/ui/card";
 import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
@@ -108,7 +113,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <p className="font-medium">{order.customerName}</p>
             <p>
               <a href={`tel:${order.phone}`} className="underline underline-offset-4">
-                {order.phone}
+                {formatEthiopianPhone(order.phone)}
               </a>
             </p>
             {order.email && <p className="text-muted-foreground">{order.email}</p>}

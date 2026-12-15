@@ -5,6 +5,7 @@ import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
+  formatEthiopianPhone,
   type OrderStatus,
 } from "@/lib/content/commerce";
 import { formatPrice } from "@/lib/util/money";
@@ -96,7 +97,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <td className="py-3 pr-4">
                   {o.customerName}
                   <span className="block text-xs text-muted-foreground">
-                    {o.phone} · {o.subcity}
+                    {formatEthiopianPhone(o.phone)} · {o.subcity}
                   </span>
                 </td>
                 <td className="py-3 pr-4">{ORDER_STATUS_LABELS[o.status]}</td>

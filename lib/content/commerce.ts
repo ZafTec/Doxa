@@ -61,6 +61,12 @@ export const MAX_LINE_QUANTITY = 20;
  * Accepts 09.., 07.., 9.., 7.., 2519.., +2519.. with spaces or dashes.
  * Returns null when it isn't one.
  */
+/** "+251911234567" -> "+251 91 123 4567" for display. */
+export function formatEthiopianPhone(phone: string): string {
+  const m = /^\+251(\d{2})(\d{3})(\d{4})$/.exec(phone);
+  return m ? `+251 ${m[1]} ${m[2]} ${m[3]}` : phone;
+}
+
 export function normalizeEthiopianPhone(input: string): string | null {
   const digits = input.replace(/[\s\-().]/g, "");
   const match = /^(?:\+?251|0)?([79]\d{8})$/.exec(digits);
