@@ -6,7 +6,17 @@ function buildPrisma(existing: { id: string; isProtected: boolean } | null) {
   return {
     adminUser: {
       findUnique: mock(async () => existing),
-      update: mock(async () => ({ ...existing, role: "EDITOR" })),
+      update: mock(async () => ({
+        email: "other@doxa.test",
+        name: null,
+        googleId: null,
+        passwordHash: null,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...existing,
+        role: "EDITOR",
+      })),
       delete: mock(async () => existing),
     },
   };

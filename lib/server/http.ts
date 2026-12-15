@@ -9,6 +9,9 @@ const reasonByStatus: Record<number, string> = {
   401: "Unauthorized",
   403: "Forbidden",
   404: "Not Found",
+  409: "Conflict",
+  410: "Gone",
+  429: "Too Many Requests",
   500: "Internal Server Error",
 };
 
