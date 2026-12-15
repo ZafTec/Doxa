@@ -9,4 +9,7 @@ export const adminUsersClientApi = {
     api.patch<AdminUser>(`/admin-user/${id}`, payload),
 
   remove: (id: string) => api.delete<void>(`/admin-user/${id}`),
+
+  setPassword: (id: string, password: string) =>
+    api.put<AdminUser>(`/admin-user/${id}/password`, { password }),
 };

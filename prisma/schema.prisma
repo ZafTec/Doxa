@@ -17,6 +17,9 @@ model Item {
     categoryId String
     brand String
     description String
+    /// Demo catalog data (stock photos, placeholder brand). Labelled on the
+    /// storefront and removable in one go from the admin panel.
+    isDemo Boolean @default(false)
 
     // Relations
     category Category @relation(fields: [categoryId], references: [id])
@@ -46,6 +49,7 @@ model ItemVariant {
     // Relations
     item Item @relation(fields:[itemId], references:[id])
     assets Asset[]
+    orderItems OrderItem[]
 }
 
 model Asset {
@@ -76,6 +80,12 @@ model AdminUser {
     name String?
     role AdminRole @default(EDITOR)
     googleId String? @unique
+    /// scrypt hash (see lib/server/auth/password.ts). Null = Google sign-in only.
+    passwordHash String?
+    /// Sessions issued before this moment are rejected (set on password change).
+    passwordChangedAt DateTime?
+    failedLoginAttempts Int @default(0)
+    lockedUntil DateTime?
     lastLoginAt DateTime?
     /// Seeded bootstrap admin - can never be role-changed or removed, so
     /// there's always at least one guaranteed way into the admin panel.
@@ -83,4 +93,125 @@ model AdminUser {
 
     createdAt DateTime @default(now())
     updatedAt DateTime @default(now())
+}
+
+enum OrderStatus {
+    PENDING
+    CONFIRMED
+    OUT_FOR_DELIVERY
+    DELIVERED
+    CANCELLED
+}
+
+enum PaymentMethod {
+    CASH_ON_DELIVERY
+    BANK_TRANSFER
+}
+
+enum PaymentStatus {
+    UNPAID
+    PAID
+    REFUNDED
+}
+
+/// A guest order. Money is integer minor units (santim) like everywhere else.
+model Order {
+    id String @id @default(uuid())
+    /// Human-facing reference, e.g. DX-7K3F9Q.
+    number String @unique
+    /// Secret for the guest's private order link (/order/<number>?t=<token>).
+    accessToken String
+    status OrderStatus @default(PENDING)
+    paymentMethod PaymentMethod
+    paymentStatus PaymentStatus @default(UNPAID)
+    currency String @default("ETB")
+
+    customerName String
+    phone String
+    email String?
+    city String @default("Addis Ababa")
+    subcity String
+    addressLine String
+    notes String?
+
+    subtotal Int
+    deliveryFee Int
+    total Int
+
+    items OrderItem[]
+    events OrderEvent[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status, createdAt])
+    @@index([phone])
+}
+
+/// Snapshot of what was bought, so catalog edits and deletes never change a past order.
+model OrderItem {
+    id String @id @default(uuid())
+    orderId String
+    variantId String?
+    itemId String?
+    brand String
+    name String
+    color String
+    image String?
+    unitPrice Int
+    quantity Int
+
+    order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    variant ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+}
+
+/// Order history: every status or payment change, with who made it.
+model OrderEvent {
+    id String @id @default(uuid())
+    orderId String
+    type String
+    message String
+    actor String?
+    createdAt DateTime @default(now())
+
+    order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+    @@index([orderId, createdAt])
+}
+
+/// Single-row store configuration (id is always 1), edited by super admins.
+model StoreSettings {
+    id Int @id @default(1)
+    deliveryFee Int @default(0)
+    /// Orders at or above this subtotal get free delivery. Null = never free.
+    freeDeliveryThreshold Int?
+    deliveryArea String @default("Addis Ababa")
+    deliveryEstimate String?
+    cashOnDeliveryEnabled Boolean @default(true)
+    bankTransferEnabled Boolean @default(false)
+    bankTransferInstructions String?
+    contactPhone String?
+    contactEmail String?
+    returnsPolicy String?
+    updatedAt DateTime @updatedAt
+}
+
+/// A message sent from the storefront's contact form.
+model ContactMessage {
+    id String @id @default(uuid())
+    name String
+    email String
+    subject String
+    message String
+    handled Boolean @default(false)
+    createdAt DateTime @default(now())
+
+    @@index([handled, createdAt])
+}
+
+/// Newsletter sign-up from the storefront.
+model NewsletterSubscriber {
+    id String @id @default(uuid())
+    email String @unique
+    createdAt DateTime @default(now())
 }

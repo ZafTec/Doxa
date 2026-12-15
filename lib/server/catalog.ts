@@ -1,7 +1,8 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { db } from "@/lib/server/db";
-import { listCategories } from "@/lib/server/category/service";
+import { listCategories, listCategoriesWithCounts } from "@/lib/server/category/service";
+import { getStoreSettings } from "@/lib/server/settings/service";
 import { findItemDetails, listItems } from "@/lib/server/item/service";
 import type { ItemQueryDto } from "@/lib/server/item/schema";
 
@@ -14,6 +15,7 @@ export const catalogTags = {
   items: "items",
   item: (id: string) => `item:${id}`,
   categories: "categories",
+  settings: "settings",
 } as const;
 
 export const cachedListItems = unstable_cache(
@@ -34,6 +36,19 @@ export const cachedListCategories = unstable_cache(
   { tags: [catalogTags.categories], revalidate: 300 },
 );
 
+export const cachedCategoriesWithCounts = unstable_cache(
+  () => listCategoriesWithCounts(db()),
+  ["catalog:categories:counts"],
+  { tags: [catalogTags.categories, catalogTags.items], revalidate: 300 },
+);
+
+/** Store settings for the storefront (delivery fee, payment methods, contact). */
+export const cachedStoreSettings = unstable_cache(
+  () => getStoreSettings(db()),
+  ["store:settings"],
+  { tags: [catalogTags.settings], revalidate: 300 },
+);
+
 /** Expire immediately (not stale-while-revalidate) so admins see their own edits. */
 function expire(tag: string) {
   revalidateTag(tag, { expire: 0 });
@@ -46,4 +61,8 @@ export function invalidateItems(itemId?: string) {
 
 export function invalidateCategories() {
   expire(catalogTags.categories);
+}
+
+export function invalidateSettings() {
+  expire(catalogTags.settings);
 }

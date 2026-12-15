@@ -5,7 +5,7 @@ import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 
 export default async function AdminItemsPage() {
-  const { data: items } = await itemsApi.list({ pageSize: 50 }, { revalidate: 0 });
+  const { data: items } = await itemsApi.list({ pageSize: 100 }, { revalidate: 0 });
 
   return (
     <div>
@@ -34,7 +34,12 @@ export default async function AdminItemsPage() {
           <tbody>
             {items.map((item) => (
               <tr key={item.id} className="border-b border-border">
-                <td className="py-3 pr-4 font-medium">{item.brand}</td>
+                <td className="py-3 pr-4 font-medium">
+                  <Link href={`/admin/items/${item.id}`} className="hover:underline underline-offset-4">
+                    {item.brand}
+                  </Link>
+                  {item.isDemo && <span className="ml-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Demo</span>}
+                </td>
                 <td className="py-3 pr-4 text-muted-foreground">{item.description}</td>
                 <td className="py-3 pr-4 text-muted-foreground">
                   {item.itemVariants?.length ? (
@@ -42,10 +47,10 @@ export default async function AdminItemsPage() {
                       {item.itemVariants.map((variant) => (
                         <Link
                           key={variant.id}
-                          href={`/admin/items/${item.id}/variants/${variant.id}/assets`}
+                          href={`/admin/items/${item.id}/variants/${variant.id}/edit`}
                           className="underline decoration-border decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
                         >
-                          {variant.color}
+                          {variant.name !== "Does not have a name" ? variant.name : variant.color} · {variant.stockQuantity} left
                         </Link>
                       ))}
                     </div>
@@ -55,13 +60,13 @@ export default async function AdminItemsPage() {
                 </td>
                 <td className="py-3 pr-4 text-right">
                   <Link
-                    href={`/admin/items/${item.id}/variants/new`}
+                    href={`/admin/items/${item.id}`}
                     className={
                       eyebrowBaseClassName +
                       " text-muted-foreground transition-colors hover:text-foreground"
                     }
                   >
-                    Add variant
+                    Edit
                   </Link>
                 </td>
               </tr>

@@ -41,6 +41,7 @@ export default async function AdminUsersPage() {
             <th className="py-3 pr-4">Email</th>
             <th className="py-3 pr-4">Name</th>
             <th className="py-3 pr-4">Role</th>
+            <th className="py-3 pr-4">Sign-in</th>
             <th className="py-3 pr-4">Last login</th>
             <th className="py-3 pr-4" />
           </Eyebrow>
@@ -52,6 +53,9 @@ export default async function AdminUsersPage() {
               <td className="py-3 pr-4 text-muted-foreground">{admin.name ?? "—"}</td>
               <td className="py-3 pr-4 text-muted-foreground">
                 {admin.role === "SUPER_ADMIN" ? "Super Admin" : "Editor"}
+              </td>
+              <td className="py-3 pr-4 text-muted-foreground">
+                {[admin.hasPassword && "Password", process.env.GOOGLE_CLIENT_ID && "Google"].filter(Boolean).join(" + ") || "Not set up"}
               </td>
               <td className="py-3 pr-4 text-muted-foreground">
                 {admin.lastLoginAt ? new Date(admin.lastLoginAt).toLocaleDateString() : "Never"}

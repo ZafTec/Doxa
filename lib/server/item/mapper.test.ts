@@ -8,6 +8,7 @@ const item: Parameters<typeof toItemDetailsDto>[0] = {
   categoryId: "category-1",
   brand: "Doxa",
   description: "Professional dive watch",
+  isDemo: false,
   createdAt: now,
   updatedAt: now,
   category: {

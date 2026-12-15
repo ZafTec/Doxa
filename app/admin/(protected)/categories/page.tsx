@@ -2,6 +2,7 @@ import Link from "next/link";
 import { categoriesApi } from "@/lib/api";
 import { buttonVariants } from "@/app/components/ui/button";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
+import { CategoryRow } from "./category-row";
 
 export default async function AdminCategoriesPage() {
   const categories = await categoriesApi.list({ revalidate: 0 });
@@ -23,9 +24,7 @@ export default async function AdminCategoriesPage() {
       ) : (
         <ul className="divide-y divide-border border-y border-border">
           {categories.map((category) => (
-            <li key={category.id} className="py-3 text-sm">
-              {category.name}
-            </li>
+            <CategoryRow key={category.id} category={category} />
           ))}
         </ul>
       )}

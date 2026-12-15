@@ -19,7 +19,23 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
   const payload = await verifyToken(token);
   if (!payload) return null;
 
-  return db().adminUser.findUnique({ where: { id: payload.sub } });
+  const admin = await db().adminUser.findUnique({ where: { id: payload.sub } });
+  if (!admin || !isSessionCurrent(admin, payload.iat)) return null;
+  return admin;
+}
+
+/**
+ * A password change signs out every session issued before it. Tokens carry
+ * `iat` in whole seconds, so allow the second the change happened in (the
+ * session that changed the password is re-issued right after).
+ */
+export function isSessionCurrent(
+  admin: Pick<AdminUser, "passwordChangedAt">,
+  issuedAt: number | undefined,
+): boolean {
+  if (!admin.passwordChangedAt) return true;
+  if (issuedAt === undefined) return false;
+  return issuedAt >= Math.floor(admin.passwordChangedAt.getTime() / 1000);
 }
 
 /** Throws 401 when signed out, 403 when the admin's role isn't in `roles`. */

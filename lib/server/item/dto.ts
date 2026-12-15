@@ -29,6 +29,7 @@ export interface ItemListDto {
   categoryId: string;
   brand: string;
   description: string;
+  isDemo: boolean;
   category: CategoryDto;
   itemVariants: ItemListVariantDto[];
   createdAt: string;
@@ -49,6 +50,7 @@ export interface ItemDetailsDto {
   id: string;
   brand: string;
   description: string;
+  isDemo: boolean;
   category: CategoryDto;
   variants: ItemDetailsVariantDto[];
 }

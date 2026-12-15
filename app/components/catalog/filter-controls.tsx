@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 
@@ -60,6 +60,33 @@ export function FilterControls({ brands, categories }: FilterControlsProps) {
             </Button>
           )}
         </div>
+        <form
+          role="search"
+          className="flex items-center border border-border"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+            const params = new URLSearchParams(sp.toString());
+            if (value) params.set("q", value);
+            else params.delete("q");
+            params.delete("page");
+            const qs = params.toString();
+            router.push(qs ? `/?${qs}` : "/");
+          }}
+        >
+          <input
+            key={sp.get("q") ?? ""}
+            name="q"
+            type="search"
+            defaultValue={sp.get("q") ?? ""}
+            placeholder="Search watches"
+            aria-label="Search watches"
+            className="h-9 w-44 bg-transparent px-3 text-sm outline-none sm:w-56"
+          />
+          <button type="submit" aria-label="Search" className="flex h-9 w-9 items-center justify-center border-l border-border hover:bg-muted">
+            <Search className="size-4" />
+          </button>
+        </form>
       </div>
     </section>
   );

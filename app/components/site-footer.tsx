@@ -6,9 +6,9 @@ const columns: Array<{ label: string; links: Array<{ label: string; href: string
     label: "Shop",
     links: [
       { label: "All Watches", href: "/" },
-      { label: "New Arrivals", href: "/?sort=new" },
-      { label: "Diving", href: "/?category=Dive" },
-      { label: "Limited Edition", href: "/?collection=limited" },
+      { label: "Collections", href: "/collections" },
+      { label: "Your bag", href: "/checkout" },
+      { label: "Track an order", href: "/track-order" },
     ],
   },
   {
@@ -24,7 +24,7 @@ const columns: Array<{ label: string; links: Array<{ label: string; href: string
     label: "Help",
     links: [
       { label: "Service", href: "/help/service" },
-      { label: "Shipping", href: "/help/shipping" },
+      { label: "Delivery and returns", href: "/help/shipping" },
       { label: "Contact", href: "/contact" },
       { label: "FAQ", href: "/help/faq" },
     ],
@@ -32,10 +32,8 @@ const columns: Array<{ label: string; links: Array<{ label: string; href: string
   {
     label: "Connect",
     links: [
-      { label: "Instagram", href: "https://instagram.com" },
-      { label: "Facebook", href: "https://facebook.com" },
-      { label: "Twitter", href: "https://twitter.com" },
       { label: "Newsletter", href: "/newsletter" },
+      { label: "Contact", href: "/contact" },
     ],
   },
 ];

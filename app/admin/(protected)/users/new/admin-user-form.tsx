@@ -15,7 +15,9 @@ export function AdminUserForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useZodForm(createAdminUserSchema, { defaultValues: { role: "EDITOR" } });
+  } = useZodForm(createAdminUserSchema, {
+    defaultValues: { role: "EDITOR", email: "", name: "", password: "" },
+  });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
@@ -39,12 +41,12 @@ export function AdminUserForm() {
           {...register("email")}
           type="email"
           className={inputClassName}
-          placeholder="teammate@doxa.com"
+          placeholder="teammate@example.com"
         />
       </FormField>
 
       <FormField label="Name (optional)" error={errors.name?.message}>
-        <input {...register("name")} className={inputClassName} placeholder="Jordan Lee" />
+        <input {...register("name")} className={inputClassName} placeholder="Full name" />
       </FormField>
 
       <FormField label="Role" error={errors.role?.message}>
@@ -53,6 +55,23 @@ export function AdminUserForm() {
           <option value="SUPER_ADMIN">Super Admin</option>
         </select>
       </FormField>
+
+      <FormField
+        label="Starting password (optional, 10+ characters)"
+        error={errors.password?.message}
+      >
+        <input
+          {...register("password")}
+          type="password"
+          autoComplete="new-password"
+          className={inputClassName}
+          placeholder="Leave empty for Google sign-in only"
+        />
+      </FormField>
+      <p className="text-xs text-muted-foreground">
+        Share the starting password with them in person or on a call, and ask them to change it on
+        their account page after signing in.
+      </p>
 
       <SubmitButton pending={isSubmitting}>Add admin</SubmitButton>
     </form>

@@ -10,7 +10,7 @@ describe("session tokens", () => {
   it("round-trips the admin id and email", async () => {
     const token = await issueToken({ id: "admin-1", email: "a@example.com" });
 
-    expect(await verifyToken(token)).toEqual({ sub: "admin-1", email: "a@example.com" });
+    expect(await verifyToken(token)).toMatchObject({ sub: "admin-1", email: "a@example.com" });
   });
 
   it("rejects a token signed with another secret", async () => {

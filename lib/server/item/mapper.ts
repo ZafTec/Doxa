@@ -29,6 +29,7 @@ export function toItemListDto(item: ItemWithRelations): ItemListDto {
     categoryId: item.categoryId,
     brand: item.brand,
     description: item.description,
+    isDemo: item.isDemo,
     category: toCategoryDto(item.category),
     itemVariants: item.itemVariants.map((variant) => ({
       id: variant.id,
@@ -50,6 +51,7 @@ export function toItemDetailsDto(item: ItemWithRelations): ItemDetailsDto {
     id: item.id,
     brand: item.brand,
     description: item.description,
+    isDemo: item.isDemo,
     category: toCategoryDto(item.category),
     variants: item.itemVariants.map((variant) => ({
       id: variant.id,

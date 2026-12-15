@@ -1,5 +1,5 @@
 import { itemsApi } from "@/lib/api";
-import { VariantForm } from "./variant-form";
+import { VariantForm } from "@/app/admin/components/variant-form";
 
 export default async function NewItemVariantPage({
   params,

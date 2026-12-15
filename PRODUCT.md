@@ -14,8 +14,9 @@ Two audiences:
   specs-obsessed enthusiasts. They want to browse and buy confidently without needing
   expert knowledge. Guest-only in v1 (no customer accounts); cart lives in `localStorage`.
 - **Admin staff** - manage the catalog (items, variants, categories), inventory, and
-  product imagery through the admin panel. Access is a Google OAuth allowlist
-  (`AdminUser` rows), with two roles: `SUPER_ADMIN` and `EDITOR`.
+  product imagery, plus orders and customer messages, through the admin panel. Access is
+  an allowlist (`AdminUser` rows) with email + password or Google sign-in, and two roles:
+  `SUPER_ADMIN` (developers) and `EDITOR` (staff).
 
 ## Product Purpose
 
@@ -46,14 +47,15 @@ collector-grade detail.
 
 - Guest-only checkout in v1 - no customer login/accounts; cart state is
   client-side only.
-- Admin access is allowlist-gated (Google OAuth; email must already exist as an
-  `AdminUser` row); no self-serve admin signup.
+- Admin access is allowlist-gated (email must already exist as an `AdminUser` row);
+  no self-serve admin signup beyond the one-time first super admin setup.
 - Money is handled as integer minor units end-to-end (`ItemVariant.price`,
   `CartLine.unitPrice`) - never floats.
 - `Item` is a wrapper; `ItemVariant` is the actual product a shopper picks (color,
   stock, price, content, assets).
-- Open/undecided: payment provider not yet chosen; returns policy not yet defined;
-  exact regional shipping support beyond Addis Ababa not yet scoped.
+- Payment today: pay on delivery or bank transfer, switched on in Store settings. Open:
+  an online payment provider is not yet chosen; returns policy not yet defined (the
+  store says so until it's filled in); regional shipping beyond Addis Ababa not scoped.
 
 ## Brand Commitments
 

@@ -10,7 +10,7 @@ import { useHasMounted } from "@/lib/util/use-has-mounted";
 import { ProductImage } from "./product-image";
 import { IconButton } from "./ui/icon-button";
 import { Eyebrow } from "./ui/eyebrow";
-import { Button } from "./ui/button";
+import { buttonVariants } from "./ui/button";
 import { DoxaAvatar } from "./ui/doxa-avatar";
 
 // Subtle, Apple-style spring: settles like a physical panel, not a bounce toy.
@@ -109,9 +109,15 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="mb-4 text-xs text-muted-foreground">
-              Shipping and taxes calculated at checkout.
+              Delivery fee and final prices are confirmed at checkout.
             </p>
-            <Button className="w-full">Checkout</Button>
+            <Link
+              href="/checkout"
+              onClick={() => setOpen(false)}
+              className={buttonVariants({ className: "w-full" })}
+            >
+              Checkout
+            </Link>
           </footer>
         )}
       </motion.aside>

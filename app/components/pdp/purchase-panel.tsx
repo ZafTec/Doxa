@@ -15,6 +15,9 @@ export type PurchasePanelProps = {
   variants: ItemDetailsVariant[];
   selectedVariantId: string | undefined;
   onVariantSelect: (id: string) => void;
+  /** Delivery and payment facts from store settings, e.g. "Delivery in Addis Ababa: ETB 150". */
+  purchaseNotes: string[];
+  isDemo: boolean;
 };
 
 export function PurchasePanel({
@@ -24,6 +27,8 @@ export function PurchasePanel({
   variants,
   selectedVariantId,
   onVariantSelect,
+  purchaseNotes,
+  isDemo,
 }: PurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const add = useCartStore((s) => s.add);
@@ -63,6 +68,12 @@ export function PurchasePanel({
         <Eyebrow as="span" className="mb-2 block">
           {brand}
         </Eyebrow>
+        {isDemo && (
+          <p className="mb-3 border border-border px-3 py-2 text-xs text-muted-foreground">
+            Demo listing: a sample product with a stock photo, used while the real catalog is
+            loaded. Orders for it are test orders.
+          </p>
+        )}
         <h1 className="mb-2 text-[32px] font-semibold leading-tight tracking-tight md:text-[40px]">
           {displayName}
         </h1>
@@ -116,9 +127,9 @@ export function PurchasePanel({
           {canBuy ? "Add to bag" : "Out of stock"}
         </Button>
 
-        <p className="pt-2 text-center text-xs text-muted-foreground">
-          Free shipping over $500 · Returns within 30 days.
-        </p>
+        {purchaseNotes.length > 0 && (
+          <p className="pt-2 text-center text-xs text-muted-foreground">{purchaseNotes.join(" · ")}</p>
+        )}
       </div>
     </section>
   );

@@ -4,10 +4,20 @@ Doxa is a watch storefront with an admin panel, built as a single Next.js app
 (App Router). The storefront, the admin panel and the JSON API (`app/api/*`
 route handlers) all deploy together, on Vercel or as one Docker image.
 
+**Live:** [doxa-pi.vercel.app](https://doxa-pi.vercel.app) · admin at
+[doxa-pi.vercel.app/admin](https://doxa-pi.vercel.app/admin)
+
+What a shopper can do: browse and search the catalog, pick a variant, check out
+as a guest (pay on delivery or by bank transfer, delivery in Addis Ababa),
+follow the order from a private link or by number and phone, and send a
+message or join the newsletter. What staff can do: manage orders, the catalog,
+categories, images, messages and (super admins) store settings, demo data and
+admin accounts.
+
 | Piece          | Where                                   |
 | -------------- | --------------------------------------- |
 | Storefront     | `app/(storefront)`                      |
-| Admin panel    | `app/admin` (Google sign-in, allowlist) |
+| Admin panel    | `app/admin` (email + password or Google, allowlist) |
 | API            | `app/api` route handlers                |
 | Server logic   | `lib/server` (Prisma, auth, storage)    |
 | Database       | PostgreSQL via Prisma (`prisma/`)       |
@@ -25,8 +35,10 @@ bun run db:setup
 bun run dev
 ```
 
-The app runs on `http://localhost:3000`. The seed clears existing catalog data
-before inserting fixtures, so don't run it against a database you need to keep.
+The app runs on `http://localhost:3000`. The seed loads the demo catalog
+(see [Demo data](#demo-data)); it only replaces demo items, never real ones.
+Then open `/admin/setup` with `SETUP_TOKEN` from your `.env` to create your
+super admin.
 
 ### Commands
 
@@ -41,8 +53,8 @@ bun run test               # Unit tests (bun test)
 bun run db:generate        # Generate the Prisma client (also runs on install)
 bun run db:migrate         # Create and apply a development migration
 bun run db:migrate:deploy  # Apply committed migrations
-bun run db:seed            # Reset and seed catalog fixtures
-bun run db:setup           # Apply migrations and seed fixtures
+bun run db:seed            # Load (or reload) the demo catalog
+bun run db:setup           # Apply migrations and load the demo catalog
 bun run db:studio          # Open Prisma Studio
 ```
 
@@ -54,12 +66,23 @@ no auth; the rest need an admin session (`EDITOR` or `SUPER_ADMIN`, or
 
 | Method | Route                              | Access        |
 | ------ | ---------------------------------- | ------------- |
-| GET    | `/api/item`                        | public        |
+| GET    | `/api/item` (`?q=` searches)       | public        |
 | GET    | `/api/item/:id`                    | public        |
+| PATCH, DELETE | `/api/item/:id`             | admin         |
 | POST   | `/api/item/create`                 | admin         |
 | POST   | `/api/item/createItemVariant`      | admin         |
+| PATCH, DELETE | `/api/item/variant/:id`     | admin         |
 | GET    | `/api/category`                    | public        |
 | POST   | `/api/category/create`             | admin         |
+| PATCH, DELETE | `/api/category/:id` (delete only when empty) | admin |
+| POST   | `/api/order/quote`                 | public        |
+| POST   | `/api/order`                       | public        |
+| POST   | `/api/order/track`                 | public        |
+| GET, PATCH | `/api/admin/order/:id`         | admin         |
+| POST   | `/api/contact`, `/api/newsletter`  | public        |
+| PATCH  | `/api/admin/message/:id`           | admin         |
+| GET, PUT | `/api/settings`                  | super admin   |
+| POST, DELETE | `/api/demo`                  | super admin   |
 | GET    | `/api/asset/:itemVariantId`        | public        |
 | GET    | `/api/asset/by-variant/:id`        | admin         |
 | POST   | `/api/asset/uploads/presign`       | admin         |
@@ -70,6 +93,10 @@ no auth; the rest need an admin session (`EDITOR` or `SUPER_ADMIN`, or
 | POST   | `/api/admin-user/create`           | super admin   |
 | PATCH  | `/api/admin-user/:id`              | super admin   |
 | DELETE | `/api/admin-user/:id`              | super admin   |
+| PUT    | `/api/admin-user/:id/password`     | super admin   |
+| POST   | `/api/auth/login`                  | email + password sign-in |
+| POST   | `/api/auth/password`               | admin (own password) |
+| POST   | `/api/auth/setup`                  | first super admin, needs `SETUP_TOKEN` |
 | GET    | `/api/auth/google`                 | starts sign-in |
 | GET    | `/api/auth/google/callback`        | Google redirect |
 | GET    | `/api/auth/me`                     | admin         |
@@ -87,18 +114,53 @@ cache. Admin writes invalidate the cached catalog right away.
    works: it sets `DATABASE_URL` (pooled, used at runtime) and
    `DATABASE_URL_UNPOOLED` (direct, used for migrations).
 3. Set the remaining environment variables from `.env.example`:
-   `NEXT_PUBLIC_SITE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-   `JWT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, and the `S3_*` and
+   `NEXT_PUBLIC_SITE_URL`, `JWT_SECRET`, `SETUP_TOKEN`, and optionally
+   `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and the `S3_*` and
    `ASSET_PUBLIC_BASE_URL` storage settings.
-4. Add `https://<your-domain>/api/auth/google/callback` as an authorized
-   redirect URI on the Google OAuth client.
-5. Deploy. Every build runs `prisma migrate deploy` before `next build`
-   (`bun run vercel-build`). If preview deployments share the production
+4. For Google sign-in, add `https://<your-domain>/api/auth/google/callback`
+   as an authorized redirect URI on the Google OAuth client (and
+   `https://<your-domain>` as a JavaScript origin).
+5. Deploy. Every build runs `prisma migrate deploy` and `prisma/bootstrap.ts`
+   before `next build` (`bun run vercel-build`). On a brand-new database the
+   bootstrap creates the store settings row and loads the demo catalog; after
+   that it does nothing. If preview deployments share the production
    database, they migrate it too; give previews their own database branch if
    that matters.
-6. Seed the first admin once, from your machine, against the production
-   database: `BOOTSTRAP_ADMIN_EMAIL=you@example.com bun run db:seed`. The seed
-   also resets catalog data, so run it only on a fresh database.
+6. Open `/admin/setup`, paste `SETUP_TOKEN` and create the first super admin
+   with your email and a password. The page closes once a super admin exists.
+7. In the admin panel, open Store settings to set the delivery fee, payment
+   methods and contact details, and load the demo catalog if you want one.
+
+## Admin sign-in
+
+- **Super admins** (developers) manage everything, including store settings,
+  demo data and admin accounts. **Editors** (staff) manage orders, the
+  catalog, categories and messages.
+- Everyone signs in at `/admin/login` with email and password. Google sign-in
+  shows up too once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set; it
+  only lets in emails that already have an admin account.
+- Passwords are hashed with scrypt. Five wrong passwords lock the account for
+  15 minutes. Changing a password signs out the account's other sessions.
+- Super admins add staff under Admin Users with a starting password, and can
+  reset it there. Everyone changes their own password under Your account.
+
+## Orders and payments
+
+Checkout is guest-only. The server re-prices every line from the database,
+checks stock and takes it in the same transaction, so two shoppers can't buy
+the last watch. Payment methods are pay on delivery and bank transfer (the
+bank details come from Store settings and show on the order page). Nothing is
+charged online yet; an online provider such as Chapa or Telebirr can be added
+as another `PaymentMethod` later. Staff move orders through Received,
+Confirmed, Out for delivery and Delivered; cancelling returns the stock.
+
+## Demo data
+
+The demo catalog uses a placeholder brand ("Sample Watch Co.") and Unsplash
+photos (free under the Unsplash License, credits in
+[docs/demo-data.md](docs/demo-data.md)). Every demo item is labelled "Demo
+listing" in the store. Super admins load or remove it from Store settings;
+unticking "Demo listing" on an item keeps it when the demo catalog is removed.
 
 ### Image storage
 
