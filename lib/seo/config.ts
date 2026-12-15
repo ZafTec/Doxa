@@ -6,9 +6,24 @@
  * don't want a second copy of this drifting into individual pages.
  */
 
+/**
+ * The public origin. NEXT_PUBLIC_SITE_URL wins when set; otherwise Vercel's
+ * production domain (which becomes the custom domain once one is attached and
+ * set as primary), so canonical links, the sitemap and OG tags follow the
+ * domain without a code change. See docs/custom-domain.md.
+ */
+export function resolveSiteUrl(env: Record<string, string | undefined> = process.env): string {
+  const vercelHost = env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_PROJECT_PRODUCTION_URL;
+  const raw = env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
+  return raw.replace(/\/+$/, "");
+}
+
 function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  return raw.replace(/\/$/, "");
+  return resolveSiteUrl({
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL: process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  });
 }
 
 export const siteConfig = {
