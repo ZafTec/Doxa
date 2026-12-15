@@ -46,6 +46,7 @@ export function CheckoutForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  const [placedHref, setPlacedHref] = useState<string | null>(null);
   const [form, setForm] = useState({
     customerName: "",
     phone: "",
@@ -113,8 +114,10 @@ export function CheckoutForm({
         paymentMethod: form.paymentMethod,
         website: form.website || undefined,
       });
+      const href = `/order/${order.number}?t=${encodeURIComponent(order.accessToken)}`;
+      setPlacedHref(href);
       clearCart();
-      router.push(`/order/${order.number}?t=${encodeURIComponent(order.accessToken)}`);
+      router.push(href);
     } catch (err) {
       setSubmitError(ApiError.fromUnknown(err).message);
       // Prices or stock may have moved; refresh the summary.
@@ -128,6 +131,17 @@ export function CheckoutForm({
 
   if (!mounted) {
     return <p className="text-sm text-muted-foreground">Loading your bag…</p>;
+  }
+
+  if (placedHref) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Order placed. Opening your order…{" "}
+        <Link href={placedHref} className="underline underline-offset-4">
+          Open it now
+        </Link>
+      </p>
+    );
   }
 
   if (lines.length === 0) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { normalizeEthiopianPhone } from "./commerce";
+import { formatEthiopianPhone, normalizeEthiopianPhone } from "./commerce";
 
 describe("Ethiopian phone numbers", () => {
   it("normalizes the usual ways people type them", () => {
@@ -13,5 +13,12 @@ describe("Ethiopian phone numbers", () => {
     for (const input of ["0111234567", "09123", "+14155550100", "phone"]) {
       expect(normalizeEthiopianPhone(input)).toBeNull();
     }
+  });
+});
+
+describe("phone display", () => {
+  it("groups the digits", () => {
+    expect(formatEthiopianPhone("+251911234567")).toBe("+251 91 123 4567");
+    expect(formatEthiopianPhone("weird")).toBe("weird");
   });
 });

@@ -11,7 +11,7 @@ import type { PrismaClient } from "@/prisma/generated/client";
 export const DEMO_BRAND = "Sample Watch Co.";
 
 const unsplash = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=1200&q=80`;
 
 export const DEMO_PHOTOS = {
   silverChrono: unsplash("1600003014608-c2ccc1570a65"),

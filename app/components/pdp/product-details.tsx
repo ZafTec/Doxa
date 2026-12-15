@@ -22,7 +22,7 @@ export function ProductDetails({
     details.variants.find((variant) => variant.id === selectedVariantId) ?? initialVariant;
 
   return (
-    <div className="grid grid-cols-1 gap-16 lg:grid-cols-[60%_40%] lg:gap-24">
+    <div className="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-24">
       <Gallery
         key={selectedVariant?.id ?? details.id}
         brand={details.brand}
