@@ -9,20 +9,32 @@ import { ApiError } from "@/lib/api/errors";
 import type { Category } from "@/lib/api/endpoints/types";
 import { FormField, inputClassName, SubmitButton } from "@/app/admin/components/form-field";
 
-export function ItemForm({ categories }: { categories: Category[] }) {
+export type ItemFormValues = { id: string; brand: string; categoryId: string; description: string };
+
+/** Create an item, or edit one when `item` is given. */
+export function ItemForm({ categories, item }: { categories: Category[]; item?: ItemFormValues }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useZodForm(createItemSchema);
+  } = useZodForm(createItemSchema, {
+    defaultValues: item
+      ? { brand: item.brand, categoryId: item.categoryId, description: item.description }
+      : { brand: "", categoryId: "", description: "" },
+  });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
     try {
-      const item = await itemsClientApi.create(values);
-      router.push(`/admin/items/${item.id}/variants/new`);
+      if (item) {
+        await itemsClientApi.update(item.id, values);
+        router.push(`/admin/items/${item.id}`);
+      } else {
+        const created = await itemsClientApi.create(values);
+        router.push(`/admin/items/${created.id}/variants/new`);
+      }
       router.refresh();
     } catch (err) {
       setFormError(ApiError.fromUnknown(err).message);
@@ -36,11 +48,11 @@ export function ItemForm({ categories }: { categories: Category[] }) {
       )}
 
       <FormField label="Brand" error={errors.brand?.message}>
-        <input {...register("brand")} className={inputClassName} placeholder="Tudor" />
+        <input {...register("brand")} className={inputClassName} placeholder="Brand name" />
       </FormField>
 
       <FormField label="Category" error={errors.categoryId?.message}>
-        <select {...register("categoryId")} className={inputClassName} defaultValue="">
+        <select {...register("categoryId")} className={inputClassName}>
           <option value="" disabled>
             Select a category
           </option>
@@ -56,11 +68,11 @@ export function ItemForm({ categories }: { categories: Category[] }) {
         <textarea
           {...register("description")}
           className={`${inputClassName} min-h-24`}
-          placeholder="Heritage diver inspired by 1950s archive references."
+          placeholder="What the watch is, in a sentence."
         />
       </FormField>
 
-      <SubmitButton pending={isSubmitting}>Create item</SubmitButton>
+      <SubmitButton pending={isSubmitting}>{item ? "Save item" : "Create item"}</SubmitButton>
     </form>
   );
 }

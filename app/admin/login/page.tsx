@@ -1,5 +1,11 @@
+import Link from "next/link";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { buttonVariants } from "@/app/components/ui/button";
+import { db } from "@/lib/server/db";
+import { setupAvailability } from "@/lib/server/auth/setup";
+import { LoginForm } from "./login-form";
+
+export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -10,6 +16,8 @@ export default async function AdminLoginPage({
 }) {
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : undefined;
+  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  const setupOpen = (await setupAvailability(db()).catch(() => "done")) === "open";
 
   return (
     <div className="flex min-h-full flex-1 items-center justify-center bg-background px-6">
@@ -32,10 +40,34 @@ export default async function AdminLoginPage({
           </p>
         )}
 
-        <a href="/api/auth/google" className={buttonVariants({ size: "lg", className: "w-full" })}>
-          <GoogleMark />
-          Continue with Google
-        </a>
+        {setupOpen && (
+          <p className="mb-6 border border-border px-4 py-3 text-sm">
+            No super admin exists yet.{" "}
+            <Link href="/admin/setup" className="underline underline-offset-4">
+              Set up the first one
+            </Link>
+            .
+          </p>
+        )}
+
+        <LoginForm />
+
+        {googleEnabled && (
+          <>
+            <div className="my-6 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <Eyebrow as="span">or</Eyebrow>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <a
+              href="/api/auth/google"
+              className={buttonVariants({ size: "lg", variant: "secondary", className: "w-full" })}
+            >
+              <GoogleMark />
+              Continue with Google
+            </a>
+          </>
+        )}
       </div>
     </div>
   );

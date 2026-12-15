@@ -6,9 +6,12 @@ import type { AdminRole } from "@/lib/api";
 
 const links: Array<{ label: string; href: string; requires?: AdminRole }> = [
   { label: "Dashboard", href: "/admin" },
+  { label: "Orders", href: "/admin/orders" },
   { label: "Items", href: "/admin/items" },
   { label: "Categories", href: "/admin/categories" },
+  { label: "Store settings", href: "/admin/settings", requires: "SUPER_ADMIN" },
   { label: "Admin Users", href: "/admin/users", requires: "SUPER_ADMIN" },
+  { label: "Your account", href: "/admin/account" },
 ];
 
 export function AdminNav({ role }: { role: AdminRole }) {
