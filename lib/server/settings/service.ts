@@ -1,0 +1,82 @@
+import type { PrismaClient } from "@/prisma/generated/client";
+import { badRequest } from "@/lib/server/errors";
+import type { StoreSettingsDto } from "./dto";
+import type { UpdateStoreSettingsDto } from "./schema";
+
+type Db = Pick<PrismaClient, "storeSettings">;
+
+const SETTINGS_ID = 1;
+
+export function toStoreSettingsDto(row: {
+  deliveryFee: number;
+  freeDeliveryThreshold: number | null;
+  deliveryArea: string;
+  deliveryEstimate: string | null;
+  cashOnDeliveryEnabled: boolean;
+  bankTransferEnabled: boolean;
+  bankTransferInstructions: string | null;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  returnsPolicy: string | null;
+}): StoreSettingsDto {
+  return {
+    deliveryFee: row.deliveryFee,
+    freeDeliveryThreshold: row.freeDeliveryThreshold,
+    deliveryArea: row.deliveryArea,
+    deliveryEstimate: row.deliveryEstimate,
+    cashOnDeliveryEnabled: row.cashOnDeliveryEnabled,
+    // Bank transfer without instructions would leave a shopper with nowhere to pay.
+    bankTransferEnabled: row.bankTransferEnabled && Boolean(row.bankTransferInstructions),
+    bankTransferInstructions: row.bankTransferInstructions,
+    contactPhone: row.contactPhone,
+    contactEmail: row.contactEmail,
+    returnsPolicy: row.returnsPolicy,
+  };
+}
+
+/** The one settings row, created with defaults the first time it's read. */
+export async function getStoreSettings(prisma: Db): Promise<StoreSettingsDto> {
+  const row = await prisma.storeSettings.upsert({
+    where: { id: SETTINGS_ID },
+    update: {},
+    create: { id: SETTINGS_ID },
+  });
+  return toStoreSettingsDto(row);
+}
+
+export async function updateStoreSettings(
+  prisma: Db,
+  data: UpdateStoreSettingsDto,
+): Promise<StoreSettingsDto> {
+  if (data.bankTransferEnabled && !data.bankTransferInstructions) {
+    throw badRequest("Add bank transfer instructions before turning bank transfer on");
+  }
+  if (!data.cashOnDeliveryEnabled && !data.bankTransferEnabled) {
+    throw badRequest("Keep at least one payment method on");
+  }
+  const row = await prisma.storeSettings.upsert({
+    where: { id: SETTINGS_ID },
+    update: data,
+    create: { id: SETTINGS_ID, ...data },
+  });
+  return toStoreSettingsDto(row);
+}
+
+/** Delivery fee for a subtotal: free at or above the threshold, when there is one. */
+export function deliveryFeeFor(
+  settings: Pick<StoreSettingsDto, "deliveryFee" | "freeDeliveryThreshold">,
+  subtotal: number,
+): number {
+  if (settings.freeDeliveryThreshold !== null && subtotal >= settings.freeDeliveryThreshold) return 0;
+  return settings.deliveryFee;
+}
+
+/** Raw values for the admin settings form (bank transfer shows as set, even without instructions). */
+export async function getStoreSettingsForAdmin(prisma: Db): Promise<StoreSettingsDto> {
+  const row = await prisma.storeSettings.upsert({
+    where: { id: SETTINGS_ID },
+    update: {},
+    create: { id: SETTINGS_ID },
+  });
+  return { ...toStoreSettingsDto(row), bankTransferEnabled: row.bankTransferEnabled };
+}
