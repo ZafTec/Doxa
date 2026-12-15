@@ -43,15 +43,34 @@ Ecommerce storefront. Watches first, additional categories later. One Next.js ap
 
 The storefront itself is still guest-only in v1: no customer login, no `useSessionStore`. Cart lives entirely in `localStorage`.
 
-**Admin auth exists** (`app/admin/`), separate from the storefront: Google OAuth only, no
-passwords. Admins are an allowlist - a Google sign-in only succeeds if the email already
-exists as an `AdminUser` row (added via `/admin/users/new`, SUPER_ADMIN only). Session is a
-single httpOnly HS256 JWT cookie (`access_token`, ~7 days) set by
-`/api/auth/google/callback`; there's no refresh-token flow - `lib/server/auth/session.ts`
-re-reads the `AdminUser` row on every request instead, so revoking access or changing a
-role takes effect on the admin's next request.
+## Orders, settings and demo data
 
-- `app/admin/login` - plain link to `/api/auth/google` (full navigation, not axios - OAuth
+- Guest checkout: `app/(storefront)/checkout` -> `POST /api/order`. `lib/server/order/service.ts`
+  re-prices from the DB (`pricing.ts`), takes stock with a conditional `updateMany` inside
+  one transaction, and snapshots lines into `OrderItem`. Never trust client prices.
+- Guests reach their order through `/order/<number>?t=<accessToken>` or `/track-order`
+  (number + phone). Order statuses follow `ORDER_TRANSITIONS`; cancelling restocks.
+- Payment methods (`lib/content/commerce.ts`): `CASH_ON_DELIVERY`, `BANK_TRANSFER`. Add an
+  online provider as a new enum value plus a branch in `createOrder`.
+- `StoreSettings` (single row, id 1) holds delivery fee, payment toggles, bank transfer
+  instructions, contact and returns policy. Storefront copy about delivery, payment and
+  returns must come from it (`lib/util/store-copy.ts`), never hard-coded promises.
+- Demo catalog: `lib/server/demo/catalog.ts`, items flagged `Item.isDemo` and labelled in
+  the UI. See `docs/demo-data.md`.
+
+**Admin auth exists** (`app/admin/`), separate from the storefront: email + password
+(`/api/auth/login`, scrypt hashes in `lib/server/auth/password.ts`, 5 failures lock for 15
+minutes) and optional Google OAuth. Admins are an allowlist - both only succeed for an
+existing `AdminUser` row (added via `/admin/users/new`, SUPER_ADMIN only, with an optional
+starting password). The first super admin is created at `/admin/setup` with the
+`SETUP_TOKEN` env var; that closes once any SUPER_ADMIN exists. Session is a single
+httpOnly HS256 JWT cookie (`access_token`, ~7 days); there's no refresh-token flow -
+`lib/server/auth/session.ts` re-reads the `AdminUser` row on every request instead, so
+revoking access or changing a role takes effect on the admin's next request, and tokens
+issued before `passwordChangedAt` are rejected. Never return `passwordHash`: API responses
+go through `toAdminUserDto`.
+
+- `app/admin/login` - email/password form, plus a plain link to `/api/auth/google` when Google is configured (full navigation, not axios - OAuth
   needs a real browser redirect chain). That route sets a short-lived `oauth_state` cookie
   the callback checks.
 - `app/admin/(protected)/layout.tsx` - the auth gate (`authApi.me()`); redirects to
@@ -197,7 +216,7 @@ app/
   admin/                       Admin panel - no storefront chrome
     login/                      Public: Google sign-in link
     (protected)/                Auth-gated via layout.tsx; force-dynamic
-  api/                         JSON API route handlers (item, category, asset, admin-user, auth)
+  api/                         JSON API route handlers (item, category, asset, admin-user, auth, order, settings, demo, contact)
   components/                  Shared UI (ui/ primitives, catalog/, pdp/, header, footer, cart)
 lib/
   server/                      Server-only logic, framework-light so it unit-tests under bun
@@ -229,6 +248,8 @@ lib/
 **Server-side:**
 
 - Decide whether the parent `Item` needs its own customer-facing title or whether variant names remain canonical.
+- Pick an online payment provider (Chapa, Telebirr, ...) and the returns policy (then fill it in Store settings).
+- Rate-limit public POSTs (`/api/order`, `/api/order/track`, `/api/contact`) at the edge if abuse shows up.
 - Backfill legacy seed `Asset` rows (`key === null`) into object storage, or accept they stay externally hosted indefinitely.
 
 **Client-side:**
