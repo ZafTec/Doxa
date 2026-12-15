@@ -166,6 +166,9 @@ export type PresignAssetUploadPayload = {
 
 export type PresignAssetUploadTicket = {
   key: string;
+  /** "s3": PUT to uploadUrl. "vercel-blob": upload with clientToken via @vercel/blob/client. */
+  provider: "s3" | "vercel-blob";
+  clientToken?: string;
   uploadUrl: string;
   expiresIn: number;
   headers: Record<string, string>;

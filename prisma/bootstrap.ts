@@ -1,9 +1,12 @@
 /**
  * Runs on every Vercel build, right after migrations (see `vercel-build`).
- * It only acts on a database that has never had store settings: it creates
- * the settings row and, if the catalog is empty, loads the demo catalog so a
- * fresh deployment has something to show. After that first run it does
- * nothing, so removing the demo catalog in the admin sticks.
+ *
+ * 1. BOOTSTRAP_ADMIN_EMAIL, when set, is kept as a protected SUPER_ADMIN
+ *    (upsert, so it's safe on every build). They sign in with Google, or set
+ *    a password at /admin/setup or on their account page.
+ * 2. Only on a database that has never had store settings: creates the
+ *    settings row and, if the catalog is empty, loads the demo catalog. After
+ *    that first run it does nothing, so removing the demo catalog sticks.
  */
 
 import "dotenv/config";
@@ -20,6 +23,16 @@ async function main() {
   }
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
+    const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+    if (bootstrapEmail) {
+      await prisma.adminUser.upsert({
+        where: { email: bootstrapEmail },
+        update: { role: "SUPER_ADMIN", isProtected: true },
+        create: { email: bootstrapEmail, role: "SUPER_ADMIN", isProtected: true },
+      });
+      console.log("bootstrap: protected super admin ensured");
+    }
+
     const settings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
     if (settings) {
       console.log("bootstrap: store already set up, nothing to do");

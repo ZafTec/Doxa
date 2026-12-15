@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       ...(asset ? [asset.pattern] : []),
+      // Vercel Blob public store (product image uploads on Vercel).
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" },
       // Demo catalog stock photos (Unsplash License, see docs/demo-data.md).
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
       // The existing MinIO bucket, so images uploaded before the move keep rendering.

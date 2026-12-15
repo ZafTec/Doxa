@@ -192,9 +192,11 @@ never use `bg-[var(--background)]` arbitrary syntax.
 
 ## Images & CDN
 
-- Product images live in an S3-compatible bucket (Cloudflare R2 suggested, MinIO still
-  works) behind `lib/server/asset/storage.ts` (AWS SDK v3). Uploads go browser -> bucket via
-  presigned PUT, then `/api/asset/uploads/complete` records them.
+- Product images live in Vercel Blob on Vercel (`lib/server/asset/blob-storage.ts`, picked
+  when `BLOB_READ_WRITE_TOKEN` is set) or an S3-compatible bucket (`storage.ts`, AWS SDK v3).
+  The presign route returns `provider: "vercel-blob"` with a scoped client token, or
+  `provider: "s3"` with a presigned PUT URL; `uploadAssetFile` handles both, then
+  `/api/asset/uploads/complete` records the upload.
 - `next.config.ts` allows the host of `ASSET_PUBLIC_BASE_URL` for `next/image` and exposes
   it as `NEXT_PUBLIC_ASSET_HOST` for the admin asset manager. `storage.zaftech.co` stays
   allowed so images uploaded to the old MinIO bucket keep rendering.

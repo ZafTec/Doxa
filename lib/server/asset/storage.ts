@@ -15,9 +15,15 @@ import { requiredEnv } from "@/lib/server/env";
 export interface AssetStorage {
   /** Presigned PUT URL a browser can upload to directly. */
   presignPut(key: string, contentType: string, expiresIn: number): Promise<string>;
-  stat(key: string): Promise<{ size: number; etag: string }>;
+  /** `url` when the store knows the public URL itself (Vercel Blob). */
+  stat(key: string): Promise<{ size: number; etag: string; url?: string }>;
   write(key: string, body: Uint8Array, contentType: string): Promise<void>;
   delete(key: string): Promise<void>;
+  /**
+   * Stores that can't hand out presigned PUT URLs (Vercel Blob) return a
+   * client token the browser uploads with instead.
+   */
+  clientUploadToken?(key: string, contentType: string, maxBytes: number, expiresIn: number): Promise<string>;
 }
 
 function client(endpoint: string): S3Client {
