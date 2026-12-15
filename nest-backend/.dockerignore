@@ -1,9 +1,0 @@
-node_modules
-dist
-coverage
-prisma/generated
-.env
-.env.*
-!.env.example
-*.log
-.git
