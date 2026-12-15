@@ -120,8 +120,10 @@ cache. Admin writes invalidate the cached catalog right away.
 4. For Google sign-in, add `https://<your-domain>/api/auth/google/callback`
    as an authorized redirect URI on the Google OAuth client (and
    `https://<your-domain>` as a JavaScript origin).
-5. Deploy. Every build runs `prisma migrate deploy` before `next build`
-   (`bun run vercel-build`). If preview deployments share the production
+5. Deploy. Every build runs `prisma migrate deploy` and `prisma/bootstrap.ts`
+   before `next build` (`bun run vercel-build`). On a brand-new database the
+   bootstrap creates the store settings row and loads the demo catalog; after
+   that it does nothing. If preview deployments share the production
    database, they migrate it too; give previews their own database branch if
    that matters.
 6. Open `/admin/setup`, paste `SETUP_TOKEN` and create the first super admin
