@@ -1,5 +1,5 @@
 import type { StoreSettingsDto } from "@/lib/server/settings/dto";
-import { PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/lib/content/commerce";
+import type { PaymentMethod } from "@/lib/content/commerce";
 import { formatPrice } from "./money";
 
 /** Payment methods the store currently accepts, in display order. */
@@ -21,12 +21,17 @@ export function deliverySummary(settings: StoreSettingsDto): string {
   return `Delivery in ${settings.deliveryArea}: ${fee}${free}`;
 }
 
-export function paymentSummary(settings: StoreSettingsDto): string {
-  const methods = enabledPaymentMethods(settings).map((m) => PAYMENT_METHOD_LABELS[m].toLowerCase());
-  if (methods.length === 0) return "";
-  return methods.length === 1 ? `${capitalize(methods[0])}` : `${capitalize(methods[0])} or ${methods[1]}`;
-}
+const PAYMENT_PHRASES: Record<PaymentMethod, string> = {
+  CASH_ON_DELIVERY: "pay on delivery",
+  BANK_TRANSFER: "pay by bank transfer",
+};
 
-function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+/** "Pay on delivery or by bank transfer", "Pay on delivery", ... */
+export function paymentSummary(settings: StoreSettingsDto): string {
+  const methods = enabledPaymentMethods(settings);
+  if (methods.length === 0) return "";
+  const first = PAYMENT_PHRASES[methods[0]];
+  const sentence =
+    methods.length === 1 ? first : `${first} or ${PAYMENT_PHRASES[methods[1]].replace(/^pay /, "")}`;
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }

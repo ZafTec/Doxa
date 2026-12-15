@@ -6,7 +6,8 @@ import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { PlaceholderPage } from "@/app/components/ui/placeholder-page";
 
 export const metadata: Metadata = { title: "Collections" };
-export const revalidate = 300;
+// Reads store settings or the catalog; rendered per request (the reads are cached).
+export const dynamic = "force-dynamic";
 
 export default async function CollectionsPage() {
   const categories = (await cachedCategoriesWithCounts().catch(() => [])).filter((c) => c.itemCount > 0);

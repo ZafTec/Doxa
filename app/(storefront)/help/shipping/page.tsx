@@ -6,7 +6,8 @@ import { paymentSummary } from "@/lib/util/store-copy";
 import { InfoPage } from "@/app/components/info-page";
 
 export const metadata: Metadata = { title: "Delivery and returns" };
-export const revalidate = 300;
+// Reads store settings or the catalog; rendered per request (the reads are cached).
+export const dynamic = "force-dynamic";
 
 export default async function HelpShippingPage() {
   const s = await cachedStoreSettings();
