@@ -13,7 +13,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   docker:
-    name: Build and push Docker images
+    name: Build and push Docker image
     needs: ci
     runs-on: ubuntu-latest
     permissions:
@@ -33,32 +33,22 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push backend image
+      - name: Build and push image
         uses: docker/build-push-action@v6
         with:
-          context: ./nest-backend
+          context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/doxa-backend:${{ steps.version.outputs.value }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/doxa-backend:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/doxa:${{ steps.version.outputs.value }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/doxa:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Build and push web image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./web
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/doxa-web:${{ steps.version.outputs.value }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/doxa-web:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # NEXT_PUBLIC_* vars are baked into the client bundle at build time
-          # (see web/Dockerfile) - set these as repo Variables (not secrets,
-          # they're public) once the real production domain/API URL exist,
-          # then reference them here as ${{ vars.NEXT_PUBLIC_SITE_URL }} etc.
-          # Until then the image builds with the Dockerfile's localhost defaults.
+          # NEXT_PUBLIC_SITE_URL and ASSET_PUBLIC_BASE_URL are baked in at
+          # build time (see Dockerfile). Set them as repo Variables once the
+          # real domains exist, then pass them here as build-args, e.g.
+          #   build-args: |
+          #     NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+          #     ASSET_PUBLIC_BASE_URL=${{ vars.ASSET_PUBLIC_BASE_URL }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
