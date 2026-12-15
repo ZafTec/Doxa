@@ -3,6 +3,8 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { db } from "@/lib/server/db";
 import { listCategories, listCategoriesWithCounts } from "@/lib/server/category/service";
 import { getStoreSettings } from "@/lib/server/settings/service";
+import { getPolicy } from "@/lib/server/policy/service";
+import type { PolicySlug } from "@/lib/content/policies";
 import { findItemDetails, listItems } from "@/lib/server/item/service";
 import type { ItemQueryDto } from "@/lib/server/item/schema";
 
@@ -16,6 +18,7 @@ export const catalogTags = {
   item: (id: string) => `item:${id}`,
   categories: "categories",
   settings: "settings",
+  policies: "policies",
 } as const;
 
 export const cachedListItems = unstable_cache(
@@ -49,6 +52,13 @@ export const cachedStoreSettings = unstable_cache(
   { tags: [catalogTags.settings], revalidate: 300 },
 );
 
+/** A policy page's text (saved version or the built-in draft). */
+export const cachedPolicy = (slug: PolicySlug) =>
+  unstable_cache(() => getPolicy(db(), slug), ["store:policy", slug], {
+    tags: [catalogTags.policies],
+    revalidate: 300,
+  })();
+
 /** Expire immediately (not stale-while-revalidate) so admins see their own edits. */
 function expire(tag: string) {
   revalidateTag(tag, { expire: 0 });
@@ -65,4 +75,8 @@ export function invalidateCategories() {
 
 export function invalidateSettings() {
   expire(catalogTags.settings);
+}
+
+export function invalidatePolicies() {
+  expire(catalogTags.policies);
 }

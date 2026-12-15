@@ -1,69 +1,42 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { formatPrice } from "@/lib/util/money";
 import { paymentSummary } from "@/lib/util/store-copy";
-import { InfoPage } from "@/app/components/info-page";
+import { PolicyPage } from "@/app/components/policy-page";
 
-export const metadata: Metadata = { title: "Delivery and returns" };
-// Reads store settings or the catalog; rendered per request (the reads are cached).
+export const metadata: Metadata = { title: "Delivery" };
+// Reads store settings and the policy text; rendered per request (the reads are cached).
 export const dynamic = "force-dynamic";
 
 export default async function HelpShippingPage() {
   const s = await cachedStoreSettings();
-  const fee = s.deliveryFee === 0 ? "free" : formatPrice(s.deliveryFee);
+  const fee = s.deliveryFee === 0 ? "Free" : formatPrice(s.deliveryFee);
+  const facts = [
+    { label: "Area", value: s.deliveryArea },
+    {
+      label: "Fee",
+      value:
+        s.deliveryFee > 0 && s.freeDeliveryThreshold !== null
+          ? `${fee}, free from ${formatPrice(s.freeDeliveryThreshold)}`
+          : fee,
+    },
+    { label: "Timing", value: s.deliveryEstimate ?? "Agreed by phone after you order" },
+    { label: "Payment", value: paymentSummary(s) || "Checkout is paused right now" },
+  ];
 
   return (
-    <InfoPage
-      eyebrow="Help · Delivery"
-      title="Delivery and returns."
-      intro="Everything here comes straight from the store's settings, so it's what applies to your order today."
-      sections={[
-        {
-          heading: "Where we deliver",
-          body: <p>{s.deliveryArea}. You choose your sub-city and give an address or landmark at checkout.</p>,
-        },
-        {
-          heading: "What it costs",
-          body: (
-            <p>
-              Delivery is {fee}
-              {s.deliveryFee > 0 && s.freeDeliveryThreshold !== null
-                ? `, and free for orders of ${formatPrice(s.freeDeliveryThreshold)} or more`
-                : ""}
-              . The fee is shown before you place the order and never changes after.
-            </p>
-          ),
-        },
-        {
-          heading: "How long it takes",
-          body: (
-            <p>
-              {s.deliveryEstimate
-                ? s.deliveryEstimate
-                : "We call you after you order to agree a delivery time."}
-            </p>
-          ),
-        },
-        {
-          heading: "Paying",
-          body: <p>{paymentSummary(s) || "Checkout is paused right now."}. Nothing is charged online.</p>,
-        },
-        {
-          heading: "Returns",
-          body: s.returnsPolicy ? (
-            <p className="whitespace-pre-line">{s.returnsPolicy}</p>
-          ) : (
-            <p>
-              Our returns policy is still being finalized. If something is wrong with your order,{" "}
-              <Link href="/contact" className="underline underline-offset-4">
-                contact us
-              </Link>{" "}
-              and we&apos;ll sort it out.
-            </p>
-          ),
-        },
-      ]}
-    />
+    <PolicyPage slug="SHIPPING" eyebrow="Help · Delivery">
+      <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border border-border p-6 text-sm sm:grid-cols-2">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt className="mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+        <p className="text-xs text-muted-foreground sm:col-span-2">
+          These come straight from the store&apos;s settings, so they are what applies to an order placed today.
+        </p>
+      </dl>
+    </PolicyPage>
   );
 }

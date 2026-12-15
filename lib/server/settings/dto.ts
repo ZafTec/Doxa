@@ -9,5 +9,5 @@ export type StoreSettingsDto = {
   bankTransferInstructions: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
-  returnsPolicy: string | null;
+  lowStockThreshold: number;
 };

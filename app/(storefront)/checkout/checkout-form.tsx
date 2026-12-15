@@ -346,6 +346,21 @@ export function CheckoutForm({
         <p className="text-xs text-muted-foreground">
           Prices and stock are checked again when you place the order. Nothing is charged online.
         </p>
+        <p className="text-xs text-muted-foreground">
+          By placing the order you agree to our{" "}
+          <Link href="/legal/terms" className="underline underline-offset-4" target="_blank">
+            terms
+          </Link>
+          . See{" "}
+          <Link href="/help/shipping" className="underline underline-offset-4" target="_blank">
+            delivery
+          </Link>{" "}
+          and{" "}
+          <Link href="/help/returns" className="underline underline-offset-4" target="_blank">
+            returns
+          </Link>
+          .
+        </p>
       </aside>
     </form>
   );

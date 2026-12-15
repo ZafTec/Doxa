@@ -7,6 +7,10 @@ import type { OrderStatus, PaymentMethod, PaymentStatus, Subcity } from "@/lib/c
 
 export type { Quote, QuoteLine } from "@/lib/server/order/pricing";
 export type { StoreSettingsDto } from "@/lib/server/settings/dto";
+import type { AdjustStockDto } from "@/lib/server/inventory/schema";
+import type { StockMovementDto } from "@/lib/server/inventory/service";
+import type { PolicyDto } from "@/lib/server/policy/service";
+import type { UpdatePolicyDto } from "@/lib/server/policy/schema";
 
 export type PlaceOrderPayload = {
   lines: OrderLineInput[];
@@ -43,6 +47,16 @@ export const storeClientApi = {
     api.post<{ ok: true }>("/contact", payload),
 
   subscribe: (payload: { email: string; website?: string }) => api.post<{ ok: true }>("/newsletter", payload),
+
+  adjustStock: (variantId: string, payload: AdjustStockDto) =>
+    api.patch<{ variantId: string; itemId: string; stock: number }>(`/admin/inventory/${variantId}`, payload),
+
+  stockHistory: (variantId: string) => api.get<StockMovementDto[]>(`/admin/inventory/${variantId}`),
+
+  updatePolicy: (slug: string, payload: UpdatePolicyDto) =>
+    api.put<PolicyDto>(`/admin/policy/${slug.toLowerCase()}`, payload),
+
+  resetPolicy: (slug: string) => api.delete<PolicyDto>(`/admin/policy/${slug.toLowerCase()}`),
 
   setMessageHandled: (id: string, handled: boolean) =>
     api.patch<{ ok: true }>(`/admin/message/${id}`, { handled }),

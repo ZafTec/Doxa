@@ -12,7 +12,7 @@ const base: StoreSettingsDto = {
   bankTransferInstructions: "x",
   contactPhone: null,
   contactEmail: null,
-  returnsPolicy: null,
+  lowStockThreshold: 3,
 };
 
 describe("storefront copy from settings", () => {

@@ -3,7 +3,7 @@ import { authApi } from "@/lib/api/endpoints/auth";
 import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
 import { formatPrice } from "@/lib/util/money";
 import { Card, cardClassName } from "@/app/components/ui/card";
-import { Eyebrow } from "@/app/components/ui/eyebrow";
+import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 
 export default async function AdminDashboardPage() {
   const [admin, stats] = await Promise.all([authApi.me(), storeAdminApi.stats()]);
@@ -17,10 +17,12 @@ export default async function AdminDashboardPage() {
   const cards = [
     { label: "Orders", href: "/admin/orders", description: "Confirm, deliver or cancel orders." },
     { label: "Items", href: "/admin/items", description: "Manage watches, variants, prices and stock." },
+    { label: "Inventory", href: "/admin/inventory", description: "Count, adjust and follow stock changes." },
     { label: "Categories", href: "/admin/categories", description: "Manage catalog categories." },
     ...(admin.role === "SUPER_ADMIN"
       ? [
           { label: "Store settings", href: "/admin/settings", description: "Delivery, payment, contact and demo data." },
+          { label: "Policies", href: "/admin/policies", description: "Returns, delivery, terms and privacy text." },
           { label: "Admin Users", href: "/admin/users", description: "Manage who can sign in as an admin." },
         ]
       : []),
@@ -48,9 +50,12 @@ export default async function AdminDashboardPage() {
 
       {stats.lowStock.length > 0 && (
         <Card>
-          <Eyebrow as="h2" className="mb-3 block">
-            Low stock
-          </Eyebrow>
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <Eyebrow as="h2">Low stock</Eyebrow>
+            <Link href="/admin/inventory?filter=low" className={eyebrowBaseClassName + " text-muted-foreground hover:text-foreground"}>
+              Inventory
+            </Link>
+          </div>
           <ul className="space-y-2 text-sm">
             {stats.lowStock.map((v) => (
               <li key={v.variantId} className="flex justify-between gap-4">

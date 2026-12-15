@@ -17,7 +17,8 @@ const sections = [
       { label: "All Watches", href: "/" },
       { label: "Collections", href: "/collections" },
       { label: "Track an order", href: "/track-order" },
-      { label: "Delivery and returns", href: "/help/shipping" },
+      { label: "Delivery", href: "/help/shipping" },
+      { label: "Returns", href: "/help/returns" },
     ],
   },
   {

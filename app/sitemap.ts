@@ -25,6 +25,7 @@ const staticRoutes: StaticRoute[] = [
   { path: "/newsletter", changeFrequency: "yearly", priority: 0.3 },
   { path: "/help/service", changeFrequency: "monthly", priority: 0.3 },
   { path: "/help/shipping", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/help/returns", changeFrequency: "monthly", priority: 0.3 },
   { path: "/help/faq", changeFrequency: "monthly", priority: 0.3 },
   { path: "/legal/privacy", changeFrequency: "yearly", priority: 0.1 },
   { path: "/legal/terms", changeFrequency: "yearly", priority: 0.1 },
