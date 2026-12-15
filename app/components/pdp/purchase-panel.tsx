@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import type { ItemDetailsVariant } from "@/lib/api";
 import { useCartStore, useUiStore } from "@/lib/store";
 import { formatPriceWithCurrencyLabel } from "@/lib/util/money";
+import { stockLabel, stockLevel } from "@/lib/util/stock";
 import { Eyebrow } from "../ui/eyebrow";
 import { Button } from "../ui/button";
 
@@ -18,6 +19,8 @@ export type PurchasePanelProps = {
   /** Delivery and payment facts from store settings, e.g. "Delivery in Addis Ababa: ETB 150". */
   purchaseNotes: string[];
   isDemo: boolean;
+  /** From Store settings: at or below this, shoppers see "Only N left". */
+  lowStockThreshold: number;
 };
 
 export function PurchasePanel({
@@ -29,14 +32,17 @@ export function PurchasePanel({
   onVariantSelect,
   purchaseNotes,
   isDemo,
+  lowStockThreshold,
 }: PurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const add = useCartStore((s) => s.add);
   const openCart = useUiStore((s) => s.setCartOpen);
+  const inBag = useCartStore((s) => s.lines.find((l) => l.variantId === selectedVariantId)?.quantity ?? 0);
 
   const selected = variants.find((variant) => variant.id === selectedVariantId);
-  const canBuy = selected !== undefined && selected.stockQuantity > 0;
-  const maxQty = Math.min(99, selected?.stockQuantity ?? 1);
+  const room = Math.max(0, (selected?.stockQuantity ?? 0) - inBag);
+  const canBuy = selected !== undefined && room > 0;
+  const maxQty = Math.max(1, Math.min(99, room));
   const displayName = selected?.name ?? brand;
   const displayDescription = selected?.description || description;
 
@@ -56,6 +62,7 @@ export function PurchasePanel({
         color: selected.color,
         unitPrice: selected.price,
         image: selected.assets[0],
+        maxQuantity: selected.stockQuantity,
       },
       Math.min(quantity, maxQty),
     );
@@ -93,10 +100,13 @@ export function PurchasePanel({
       )}
 
       {selected && (
-        <Eyebrow as="p">
-          {selected.stockQuantity > 0
-            ? `${selected.stockQuantity} in stock`
-            : "Out of stock"}
+        <Eyebrow as="p" className={stockLevel(selected.stockQuantity, lowStockThreshold) === "low" ? "text-foreground" : undefined}>
+          {stockLabel(selected.stockQuantity, lowStockThreshold)}
+          {inBag > 0 && selected.stockQuantity > 0
+            ? room > 0
+              ? ` · ${inBag} in your bag`
+              : ` · all ${inBag} available are in your bag`
+            : ""}
         </Eyebrow>
       )}
 
@@ -124,7 +134,7 @@ export function PurchasePanel({
         </div>
 
         <Button size="lg" onClick={handleAdd} disabled={!canBuy} className="w-full">
-          {canBuy ? "Add to bag" : "Out of stock"}
+          {canBuy ? "Add to bag" : selected && selected.stockQuantity > 0 ? "All in your bag" : "Sold out"}
         </Button>
 
         {purchaseNotes.length > 0 && (

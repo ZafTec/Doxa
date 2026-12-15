@@ -6,6 +6,8 @@ import { FilterControls } from "@/app/components/catalog/filter-controls";
 import { CatalogGrid } from "@/app/components/catalog/catalog-grid";
 import { Pagination } from "@/app/components/catalog/pagination";
 import { absoluteUrl, siteConfig } from "@/lib/seo/config";
+import { cachedStoreSettings } from "@/lib/server/catalog";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/lib/util/stock";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -49,7 +51,7 @@ export default async function HomePage({
   const q = asString(sp.q)?.trim().slice(0, 100) || undefined;
 
   // Fetch catalog + categories in parallel; both feed UI controls.
-  const [result, categoryRows, allBrandsResult] = await Promise.all([
+  const [result, categoryRows, allBrandsResult, settings] = await Promise.all([
     itemsApi
       .list({
         brand,
@@ -61,6 +63,7 @@ export default async function HomePage({
       .catch(() => null),
     categoriesApi.list().catch(() => []),
     itemsApi.list({ pageSize: 100 }).catch(() => null),
+    cachedStoreSettings().catch(() => null),
   ]);
 
   const items = result?.data ?? [];
@@ -105,7 +108,7 @@ export default async function HomePage({
       <FilterControls brands={brandOptions} categories={categoryOptions} />
       <FilterBar filters={filters} resultLabel={resultLabel} />
       <section className="mx-auto max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
-        <CatalogGrid items={items} />
+        <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
       </section>
       <Pagination
         currentPage={currentPage}

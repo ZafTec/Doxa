@@ -9,9 +9,11 @@ import { SpecList } from "./spec-list";
 export function ProductDetails({
   details,
   purchaseNotes,
+  lowStockThreshold,
 }: {
   details: ItemDetails;
   purchaseNotes: string[];
+  lowStockThreshold: number;
 }) {
   const initialVariant =
     details.variants.find((variant) => variant.stockQuantity > 0) ?? details.variants[0];
@@ -39,6 +41,7 @@ export function ProductDetails({
           onVariantSelect={setSelectedVariantId}
           purchaseNotes={purchaseNotes}
           isDemo={details.isDemo}
+          lowStockThreshold={lowStockThreshold}
         />
         <SpecList
           brand={details.brand}
