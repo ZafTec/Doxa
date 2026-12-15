@@ -9,6 +9,7 @@ import type {
 } from "./schema";
 import type { ItemDetailsDto, ItemListDto, PaginatedData } from "./dto";
 import { itemRelations, toItemDetailsDto, toItemListDto } from "./mapper";
+import { recordStockMovement } from "@/lib/server/inventory/service";
 
 type Db = Pick<PrismaClient, "item" | "itemVariant" | "category" | "$transaction">;
 
@@ -113,10 +114,26 @@ export async function deleteItem(prisma: Db, id: string): Promise<string[]> {
   return keys;
 }
 
-export async function updateItemVariant(prisma: Db, id: string, data: UpdateItemVariantDto) {
-  const variant = await prisma.itemVariant.findUnique({ where: { id } });
-  if (!variant) throw notFound("Variant not found");
-  return prisma.itemVariant.update({ where: { id }, data });
+/**
+ * Edits a variant. A stock change made here is logged as an EDIT movement in
+ * the same transaction, so the inventory history never has gaps.
+ */
+export async function updateItemVariant(
+  prisma: PrismaClient,
+  id: string,
+  data: UpdateItemVariantDto,
+  actor?: string,
+) {
+  return prisma.$transaction(async (tx) => {
+    const variant = await tx.itemVariant.findUnique({ where: { id } });
+    if (!variant) throw notFound("Variant not found");
+    const updated = await tx.itemVariant.update({ where: { id }, data });
+    const change = updated.stockQuantity - variant.stockQuantity;
+    if (data.stockQuantity !== undefined && change !== 0) {
+      await recordStockMovement(tx, { variantId: id, change, reason: "EDIT", actor });
+    }
+    return updated;
+  });
 }
 
 /** Same contract as deleteItem, for one variant. */

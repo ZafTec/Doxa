@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { storeClientApi, type StoreSettingsDto } from "@/lib/api/endpoints/store-client";
@@ -21,7 +22,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
     bankTransferInstructions: settings.bankTransferInstructions ?? "",
     contactPhone: settings.contactPhone ?? "",
     contactEmail: settings.contactEmail ?? "",
-    returnsPolicy: settings.returnsPolicy ?? "",
+    lowStockThreshold: String(settings.lowStockThreshold),
   });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -40,6 +41,11 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       setError("Enter amounts in birr, like 150 or 150.50");
       return;
     }
+    const lowStockThreshold = Number(values.lowStockThreshold.trim() || "0");
+    if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 1000) {
+      setError("Low stock warning must be a whole number from 0 to 1000");
+      return;
+    }
     setPending(true);
     try {
       await storeClientApi.updateSettings({
@@ -50,7 +56,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         bankTransferInstructions: values.bankTransferInstructions || null,
         contactPhone: values.contactPhone || null,
         contactEmail: values.contactEmail || null,
-        returnsPolicy: values.returnsPolicy || null,
+        lowStockThreshold,
       });
       setSaved("Settings saved. The storefront shows them within a few seconds.");
       router.refresh();
@@ -136,15 +142,22 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
           onChange={(e) => set("contactEmail", e.target.value)}
         />
       </FormField>
-      <FormField label="Returns policy (optional, shown on the help pages)">
-        <textarea
-          rows={5}
-          className={inputClassName}
-          value={values.returnsPolicy}
-          placeholder="Leave empty until the policy is decided. The store then says it's being finalized."
-          onChange={(e) => set("returnsPolicy", e.target.value)}
+      <FormField label="Low stock warning at (units per variant, 0 turns it off)">
+        <input
+          className={inputClassName + " tabular-nums"}
+          inputMode="numeric"
+          value={values.lowStockThreshold}
+          onChange={(e) => set("lowStockThreshold", e.target.value)}
         />
       </FormField>
+      <p className="text-xs text-muted-foreground">
+        Shoppers see &ldquo;Only N left&rdquo; at or below this, and the dashboard and Inventory list it as low.
+        Returns, delivery, terms and privacy text now live under{" "}
+        <Link href="/admin/policies" className="underline underline-offset-4">
+          Policies
+        </Link>
+        .
+      </p>
 
       <SubmitButton pending={pending}>Save settings</SubmitButton>
     </form>

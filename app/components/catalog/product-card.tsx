@@ -3,26 +3,43 @@ import { ViewTransition } from "react";
 import type { ItemListItem } from "@/lib/api";
 import { itemTitle, minPrice } from "@/lib/util/item";
 import { formatPrice } from "@/lib/util/money";
+import { stockLevel, totalStock } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
 
-export function ProductCard({ item }: { item: ItemListItem }) {
+export function ProductCard({ item, lowStockThreshold }: { item: ItemListItem; lowStockThreshold: number }) {
   const title = itemTitle(item);
   const price = minPrice(item);
   const variants = item.itemVariants;
   const heroAsset = variants[0]?.assets?.[0]?.url;
+  // Only says something once there are variants to sell; "Coming soon" covers the rest.
+  const level = variants.length > 0 ? stockLevel(totalStock(variants), lowStockThreshold) : "in_stock";
 
   return (
     <Link href={`/watches/${item.id}`} className="group block">
-      <ViewTransition name={`item-image-${item.id}`} share="morph">
-        <ProductImage
-          brand={item.brand}
-          src={heroAsset}
-          placeholderKey={item.id}
-          alt={`${item.brand} ${title}`}
-          className="transition-transform duration-500 group-hover:scale-[1.02]"
-        />
-      </ViewTransition>
+      <div className="relative">
+        <ViewTransition name={`item-image-${item.id}`} share="morph">
+          <ProductImage
+            brand={item.brand}
+            src={heroAsset}
+            placeholderKey={item.id}
+            alt={`${item.brand} ${title}`}
+            className={
+              "transition-transform duration-500 group-hover:scale-[1.02]" + (level === "sold_out" ? " opacity-50 grayscale" : "")
+            }
+          />
+        </ViewTransition>
+        {level !== "in_stock" && (
+          <span
+            className={
+              "absolute left-3 top-3 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] " +
+              (level === "sold_out" ? "bg-foreground text-background" : "border border-border bg-background text-foreground")
+            }
+          >
+            {level === "sold_out" ? "Sold out" : "Only a few left"}
+          </span>
+        )}
+      </div>
 
       <div className="mt-3 flex items-start justify-between">
         <Eyebrow>

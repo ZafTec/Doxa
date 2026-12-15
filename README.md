@@ -132,7 +132,8 @@ cache. Admin writes invalidate the cached catalog right away.
    Google right away. To use a password instead, open `/admin/setup`, paste
    `SETUP_TOKEN` and set it; the page closes once a super admin has a password.
 7. In the admin panel, open Store settings to set the delivery fee, payment
-   methods and contact details, and load the demo catalog if you want one.
+   methods, contact details and low stock threshold, load the demo catalog if
+   you want one, and review the draft pages under Policies.
 
 ## Admin sign-in
 
@@ -157,6 +158,29 @@ bank details come from Store settings and show on the order page). Nothing is
 charged online yet; an online provider such as Chapa or Telebirr can be added
 as another `PaymentMethod` later. Staff move orders through Received,
 Confirmed, Out for delivery and Delivered; cancelling returns the stock.
+
+## Stock
+
+Each variant has a stock count. Orders take stock and cancelling puts it back,
+and every change (orders, cancellations, manual adjustments, edits) is logged
+with who made it. Staff count and adjust stock under **Inventory** in the admin
+panel, which also lists low and sold-out variants and the recent history.
+Shoppers see "Only N left" at or below the low stock threshold in Store
+settings (default 3) and "Sold out" at zero; sold-out watches sink to the end
+of the grid and the bag never holds more than is in stock.
+
+## Policies
+
+Returns, delivery, terms and privacy pages start with built-in drafts written
+for an Addis Ababa watch store and show a Draft note. Super admins edit,
+preview and publish them under **Policies** in the admin panel. They're linked
+from the footer and next to the Place order button. Have them checked before
+relying on them.
+
+## Custom domain
+
+No domain is hard-coded. See [docs/custom-domain.md](docs/custom-domain.md)
+for attaching one in Vercel, DNS and Google sign-in.
 
 ## Demo data
 

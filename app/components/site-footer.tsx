@@ -23,9 +23,10 @@ const columns: Array<{ label: string; links: Array<{ label: string; href: string
     label: "Help",
     links: [
       { label: "Service", href: "/help/service" },
-      { label: "Delivery and returns", href: "/help/shipping" },
-      { label: "Contact", href: "/contact" },
+      { label: "Delivery", href: "/help/shipping" },
+      { label: "Returns", href: "/help/returns" },
       { label: "FAQ", href: "/help/faq" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
@@ -82,6 +83,9 @@ export function SiteFooter() {
             </Link>
             <Link href="/legal/terms" className="transition-colors hover:text-foreground">
               Terms of Service
+            </Link>
+            <Link href="/help/returns" className="transition-colors hover:text-foreground">
+              Returns
             </Link>
           </div>
         </Eyebrow>

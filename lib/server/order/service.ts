@@ -6,6 +6,7 @@ import { ApiError, badRequest, conflict, notFound } from "@/lib/server/errors";
 import { getStoreSettings } from "@/lib/server/settings/service";
 import { safeEqual } from "@/lib/server/auth/password";
 import type { AdminOrderDto, AdminOrderListItemDto, GuestOrderDto } from "./dto";
+import { recordStockMovement } from "@/lib/server/inventory/service";
 import { generateAccessToken, generateOrderNumber } from "./number";
 import { priceLines, type Quote } from "./pricing";
 import type { CreateOrderDto, ListOrdersQuery, OrderLineInput, UpdateOrderDto } from "./schema";
@@ -127,6 +128,15 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderDto): 
             },
           },
         });
+        for (const line of quote.lines) {
+          await recordStockMovement(tx, {
+            variantId: line.variantId,
+            change: -line.quantity,
+            reason: "ORDER",
+            orderId: order.id,
+            orderNumber: order.number,
+          });
+        }
         return { number: order.number, accessToken: order.accessToken };
       });
     } catch (err) {
@@ -297,9 +307,18 @@ export async function updateOrder(
       if (input.status === "CANCELLED") {
         for (const item of order.items) {
           if (!item.variantId) continue;
-          await tx.itemVariant.updateMany({
+          const { count } = await tx.itemVariant.updateMany({
             where: { id: item.variantId },
             data: { stockQuantity: { increment: item.quantity } },
+          });
+          if (count === 0) continue;
+          await recordStockMovement(tx, {
+            variantId: item.variantId,
+            change: item.quantity,
+            reason: "ORDER_CANCELLED",
+            orderId: order.id,
+            orderNumber: order.number,
+            actor,
           });
         }
         events.push({ type: "stock", message: "Stock returned to inventory" });
@@ -329,15 +348,14 @@ export type OrderStats = {
   lowStock: Array<{ variantId: string; itemId: string; brand: string; name: string; color: string; stock: number }>;
 };
 
-export const LOW_STOCK_THRESHOLD = 2;
-
 export async function getOrderStats(prisma: PrismaClient): Promise<OrderStats> {
+  const { lowStockThreshold } = await getStoreSettings(prisma);
   const [pending, inProgress, revenue, lowStock] = await Promise.all([
     prisma.order.count({ where: { status: "PENDING" } }),
     prisma.order.count({ where: { status: { in: ["CONFIRMED", "OUT_FOR_DELIVERY"] } } }),
     prisma.order.aggregate({ where: { status: "DELIVERED" }, _sum: { total: true } }),
     prisma.itemVariant.findMany({
-      where: { stockQuantity: { lte: LOW_STOCK_THRESHOLD } },
+      where: { stockQuantity: { lte: lowStockThreshold } },
       orderBy: { stockQuantity: "asc" },
       take: 10,
       select: { id: true, itemId: true, name: true, color: true, stockQuantity: true, item: { select: { brand: true } } },

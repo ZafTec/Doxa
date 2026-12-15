@@ -53,10 +53,32 @@ The storefront itself is still guest-only in v1: no customer login, no `useSessi
 - Payment methods (`lib/content/commerce.ts`): `CASH_ON_DELIVERY`, `BANK_TRANSFER`. Add an
   online provider as a new enum value plus a branch in `createOrder`.
 - `StoreSettings` (single row, id 1) holds delivery fee, payment toggles, bank transfer
-  instructions, contact and returns policy. Storefront copy about delivery, payment and
+  instructions, contact and the low stock threshold. Storefront copy about delivery, payment and
   returns must come from it (`lib/util/store-copy.ts`), never hard-coded promises.
 - Demo catalog: `lib/server/demo/catalog.ts`, items flagged `Item.isDemo` and labelled in
   the UI. See `docs/demo-data.md`.
+
+## Stock
+
+- `ItemVariant.stockQuantity` is the only stock count. Every change goes through a
+  conditional update and writes a `StockMovement` row in the same transaction
+  (`lib/server/inventory/service.ts`, `recordStockMovement`): orders (`ORDER`),
+  cancellations (`ORDER_CANCELLED`), the Inventory page (`ADJUSTMENT`) and the variant
+  edit form (`EDIT`). Don't change stock anywhere else without logging it.
+- `StoreSettings.lowStockThreshold` (default 3) drives "Only N left" on the storefront,
+  the Low filter on `/admin/inventory` and the dashboard list. Shopper labels come from
+  `lib/util/stock.ts`; the exact count is only shown when it's low.
+- The bag caps quantities at the stock seen when the line was added (`maxQuantity`);
+  the server still re-checks at checkout.
+
+## Policies and domain
+
+- Returns, delivery, terms and privacy text is a `PolicyPage` row per slug, edited by
+  super admins at `/admin/policies`. With no row, the built-in draft in
+  `lib/content/policies.ts` shows. Drafts are labelled on the page. Bodies are a small
+  Markdown subset parsed by `lib/util/policy-text.ts` into data, never raw HTML.
+- The public URL comes from `resolveSiteUrl` in `lib/seo/config.ts`. Don't hard-code a
+  domain anywhere; see `docs/custom-domain.md`.
 
 **Admin auth exists** (`app/admin/`), separate from the storefront: email + password
 (`/api/auth/login`, scrypt hashes in `lib/server/auth/password.ts`, 5 failures lock for 15

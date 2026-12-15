@@ -9,9 +9,14 @@ import { deleteItemVariant, updateItemVariant } from "@/lib/server/item/service"
 
 export const PATCH = handler(
   async (request: Request, { params }: RouteContext<"/api/item/variant/[id]">) => {
-    await requireEditor();
+    const admin = await requireEditor();
     const { id } = await params;
-    const variant = await updateItemVariant(db(), id, await parseBody(request, updateItemVariantSchema));
+    const variant = await updateItemVariant(
+      db(),
+      id,
+      await parseBody(request, updateItemVariantSchema),
+      admin.name ?? admin.email,
+    );
     invalidateItems(variant.itemId);
     return NextResponse.json(variant);
   },

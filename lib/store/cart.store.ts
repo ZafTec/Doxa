@@ -19,7 +19,14 @@ export type CartLine = {
   unitPrice: number;
   image?: string;
   quantity: number;
+  /**
+   * Stock when the line was last added. Caps the quantity in the bag; the
+   * server still checks real stock at checkout, so a stale cap is harmless.
+   */
+  maxQuantity?: number;
 };
+
+const cap = (quantity: number, max?: number) => (max !== undefined && max > 0 ? Math.min(quantity, max) : quantity);
 
 export type CartState = {
   lines: CartLine[];
@@ -40,14 +47,14 @@ export const useCartStore = create<CartState>()(
           const existing = state.lines.find((l) => l.variantId === line.variantId);
           if (existing) {
             return {
-              lines: state.lines.map((l) =>
-                l.variantId === line.variantId
-                  ? { ...l, quantity: l.quantity + quantity }
-                  : l,
-              ),
+              lines: state.lines.map((l) => {
+                if (l.variantId !== line.variantId) return l;
+                const maxQuantity = line.maxQuantity ?? l.maxQuantity;
+                return { ...l, maxQuantity, quantity: cap(l.quantity + quantity, maxQuantity) };
+              }),
             };
           }
-          return { lines: [...state.lines, { ...line, quantity }] };
+          return { lines: [...state.lines, { ...line, quantity: cap(quantity, line.maxQuantity) }] };
         }),
       remove: (variantId) =>
         set((state) => ({
@@ -59,7 +66,7 @@ export const useCartStore = create<CartState>()(
             quantity <= 0
               ? state.lines.filter((l) => l.variantId !== variantId)
               : state.lines.map((l) =>
-                  l.variantId === variantId ? { ...l, quantity } : l,
+                  l.variantId === variantId ? { ...l, quantity: cap(quantity, l.maxQuantity) } : l,
                 ),
         })),
       clear: () => set({ lines: [] }),

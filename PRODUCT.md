@@ -54,8 +54,10 @@ collector-grade detail.
 - `Item` is a wrapper; `ItemVariant` is the actual product a shopper picks (color,
   stock, price, content, assets).
 - Payment today: pay on delivery or bank transfer, switched on in Store settings. Open:
-  an online payment provider is not yet chosen; returns policy not yet defined (the
-  store says so until it's filled in); regional shipping beyond Addis Ababa not scoped.
+  an online payment provider is not yet chosen; returns, delivery, terms and privacy
+  policies exist as drafts (7-day unworn returns, Addis Ababa delivery confirmed by phone)
+  editable in Admin > Policies and labelled Draft until published; regional shipping
+  beyond Addis Ababa not scoped; no custom domain yet (see docs/custom-domain.md).
 
 ## Brand Commitments
 

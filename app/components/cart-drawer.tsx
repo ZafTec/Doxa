@@ -195,7 +195,9 @@ function CartRow({
               type="button"
               onClick={() => setQuantity(line.variantId, line.quantity + 1)}
               aria-label="Increase quantity"
-              className="flex h-full w-7 items-center justify-center transition-colors hover:bg-muted"
+              disabled={line.maxQuantity !== undefined && line.quantity >= line.maxQuantity}
+              title={line.maxQuantity !== undefined && line.quantity >= line.maxQuantity ? "That's all we have in stock" : undefined}
+              className="flex h-full w-7 items-center justify-center transition-colors hover:bg-muted disabled:opacity-40"
             >
               <Plus className="size-3" />
             </button>

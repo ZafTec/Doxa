@@ -1,7 +1,8 @@
 import type { ItemListItem } from "@/lib/api";
+import { totalStock } from "@/lib/util/stock";
 import { ProductCard } from "./product-card";
 
-export function CatalogGrid({ items }: { items: ItemListItem[] }) {
+export function CatalogGrid({ items, lowStockThreshold }: { items: ItemListItem[]; lowStockThreshold: number }) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
@@ -15,9 +16,15 @@ export function CatalogGrid({ items }: { items: ItemListItem[] }) {
 
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
-      {items.map((item) => (
-        <ProductCard key={item.id} item={item} />
+      {sortSoldOutLast(items).map((item) => (
+        <ProductCard key={item.id} item={item} lowStockThreshold={lowStockThreshold} />
       ))}
     </div>
   );
+}
+
+/** Keeps the page's order but moves sold-out watches (with variants) to the end. */
+function sortSoldOutLast(items: ItemListItem[]): ItemListItem[] {
+  const soldOut = (i: ItemListItem) => i.itemVariants.length > 0 && totalStock(i.itemVariants) === 0;
+  return [...items.filter((i) => !soldOut(i)), ...items.filter(soldOut)];
 }

@@ -8,9 +8,11 @@ const links: Array<{ label: string; href: string; requires?: AdminRole }> = [
   { label: "Dashboard", href: "/admin" },
   { label: "Orders", href: "/admin/orders" },
   { label: "Items", href: "/admin/items" },
+  { label: "Inventory", href: "/admin/inventory" },
   { label: "Categories", href: "/admin/categories" },
   { label: "Messages", href: "/admin/messages" },
   { label: "Store settings", href: "/admin/settings", requires: "SUPER_ADMIN" },
+  { label: "Policies", href: "/admin/policies", requires: "SUPER_ADMIN" },
   { label: "Admin Users", href: "/admin/users", requires: "SUPER_ADMIN" },
   { label: "Your account", href: "/admin/account" },
 ];

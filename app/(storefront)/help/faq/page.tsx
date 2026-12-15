@@ -61,9 +61,13 @@ export default async function HelpFaqPage() {
             <p>
               {s.deliveryArea}. See{" "}
               <Link href="/help/shipping" className={link}>
-                delivery and returns
+                delivery
               </Link>{" "}
-              for fees and timing.
+              for fees and timing, and{" "}
+              <Link href="/help/returns" className={link}>
+                returns
+              </Link>{" "}
+              for exchanges and refunds.
             </p>
           ),
         },

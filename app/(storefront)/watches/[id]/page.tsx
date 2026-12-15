@@ -1,3 +1,4 @@
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/lib/util/stock";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ApiError, itemsApi } from "@/lib/api";
@@ -113,7 +114,11 @@ export default async function ProductPage({ params }: { params: Params }) {
         ]}
       />
 
-      <ProductDetails details={details} purchaseNotes={purchaseNotes} />
+      <ProductDetails
+        details={details}
+        purchaseNotes={purchaseNotes}
+        lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD}
+      />
 
       <Related items={related} />
     </main>

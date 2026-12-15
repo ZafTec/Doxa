@@ -50,6 +50,38 @@ model ItemVariant {
     item Item @relation(fields:[itemId], references:[id])
     assets Asset[]
     orderItems OrderItem[]
+    stockMovements StockMovement[]
+}
+
+enum StockReason {
+    /// Taken by a placed order.
+    ORDER
+    /// Put back when an order was cancelled.
+    ORDER_CANCELLED
+    /// Counted or adjusted by staff on the inventory page.
+    ADJUSTMENT
+    /// Changed through the variant edit form.
+    EDIT
+}
+
+/// Stock ledger: one row for every change to a variant's stockQuantity.
+model StockMovement {
+    id String @id @default(uuid())
+    variantId String
+    /// Signed change, e.g. -1 for one watch sold.
+    change Int
+    stockAfter Int
+    reason StockReason
+    orderId String?
+    orderNumber String?
+    note String?
+    actor String?
+    createdAt DateTime @default(now())
+
+    variant ItemVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+    @@index([variantId, createdAt])
+    @@index([createdAt])
 }
 
 model Asset {
@@ -192,7 +224,27 @@ model StoreSettings {
     bankTransferInstructions String?
     contactPhone String?
     contactEmail String?
-    returnsPolicy String?
+    /// Variants at or below this count show as "only a few left" and on the low stock lists.
+    lowStockThreshold Int @default(3)
+    updatedAt DateTime @updatedAt
+}
+
+enum PolicySlug {
+    RETURNS
+    SHIPPING
+    TERMS
+    PRIVACY
+}
+
+/// Editable policy text. A missing row means the built-in draft in
+/// lib/content/policies.ts is shown.
+model PolicyPage {
+    slug PolicySlug @id
+    title String
+    /// Simple Markdown: ## headings, - lists, **bold**, [links](/path).
+    body String
+    isDraft Boolean @default(true)
+    updatedBy String?
     updatedAt DateTime @updatedAt
 }
 

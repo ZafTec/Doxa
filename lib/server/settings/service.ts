@@ -17,7 +17,7 @@ export function toStoreSettingsDto(row: {
   bankTransferInstructions: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
-  returnsPolicy: string | null;
+  lowStockThreshold: number;
 }): StoreSettingsDto {
   return {
     deliveryFee: row.deliveryFee,
@@ -30,7 +30,7 @@ export function toStoreSettingsDto(row: {
     bankTransferInstructions: row.bankTransferInstructions,
     contactPhone: row.contactPhone,
     contactEmail: row.contactEmail,
-    returnsPolicy: row.returnsPolicy,
+    lowStockThreshold: row.lowStockThreshold,
   };
 }
 
