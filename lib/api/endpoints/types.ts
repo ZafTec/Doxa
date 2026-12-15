@@ -62,6 +62,8 @@ export type Item = {
   id: string;
   brand: string;
   description: string;
+  /** Demo catalog entry (stock photo, placeholder brand). */
+  isDemo: boolean;
   categoryId: string;
   createdAt: ISODateString;
   updatedAt: ISODateString;
@@ -78,6 +80,7 @@ export type ItemDetails = {
   id: string;
   brand: string;
   description: string;
+  isDemo: boolean;
   category: Category;
   variants: ItemDetailsVariant[];
 };
@@ -100,6 +103,8 @@ export type ItemListQuery = {
   category?: string[];
   /** Comma-separated brand names; backend treats as `IN` array. */
   brand?: string[];
+  /** Free-text search. */
+  q?: string;
   /** 0-indexed page number; backend default 0. */
   pageNumber?: number;
   /** Backend default 10. */
@@ -114,10 +119,16 @@ export type CreateItemPayload = {
 
 export type CreateItemVariantPayload = {
   itemId: string;
+  name?: string;
+  description?: string;
   color: string;
   price: number;
   stockQuantity: number;
 };
+
+export type UpdateItemPayload = Partial<CreateItemPayload> & { isDemo?: boolean };
+
+export type UpdateItemVariantPayload = Partial<Omit<CreateItemVariantPayload, "itemId">>;
 
 /**
  * Response shape of `POST /item/createItemVariant` - the raw Prisma row,
@@ -187,6 +198,10 @@ export type AdminUser = {
   lastLoginAt: ISODateString | null;
   /** Seeded bootstrap admin - can never be role-changed or removed. */
   isProtected: boolean;
+  /** Can sign in with email + password. */
+  hasPassword: boolean;
+  /** Has signed in with Google at least once. */
+  hasGoogle: boolean;
   createdAt: ISODateString;
   updatedAt: ISODateString;
 };
@@ -196,12 +211,14 @@ export type CurrentAdmin = {
   email: string;
   name: string | null;
   role: AdminRole;
+  hasPassword: boolean;
 };
 
 export type CreateAdminUserPayload = {
   email: string;
   name?: string;
   role: AdminRole;
+  password?: string;
 };
 
 export type UpdateAdminUserRolePayload = {
