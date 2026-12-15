@@ -7,6 +7,8 @@ import { Related } from "@/app/components/pdp/related";
 import { absoluteUrl, siteConfig } from "@/lib/seo/config";
 import { truncateForMeta } from "@/lib/seo/text";
 import { DEFAULT_CURRENCY } from "@/lib/util/money";
+import { cachedStoreSettings } from "@/lib/server/catalog";
+import { deliverySummary, paymentSummary } from "@/lib/util/store-copy";
 import type { ItemDetails, ItemDetailsVariant } from "@/lib/api";
 
 type Params = Promise<{ id: string }>;
@@ -78,6 +80,11 @@ export default async function ProductPage({ params }: { params: Params }) {
   const defaultVariant = pickDefaultVariant(details);
   const categoryName = details.category.name;
 
+  const settings = await cachedStoreSettings().catch(() => null);
+  const purchaseNotes = settings
+    ? [deliverySummary(settings), paymentSummary(settings)].filter(Boolean)
+    : [];
+
   const related = await itemsApi
     .list({
       brand: [details.brand],
@@ -106,7 +113,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         ]}
       />
 
-      <ProductDetails details={details} />
+      <ProductDetails details={details} purchaseNotes={purchaseNotes} />
 
       <Related items={related} />
     </main>

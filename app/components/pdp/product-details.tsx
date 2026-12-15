@@ -6,7 +6,13 @@ import { Gallery } from "./gallery";
 import { PurchasePanel } from "./purchase-panel";
 import { SpecList } from "./spec-list";
 
-export function ProductDetails({ details }: { details: ItemDetails }) {
+export function ProductDetails({
+  details,
+  purchaseNotes,
+}: {
+  details: ItemDetails;
+  purchaseNotes: string[];
+}) {
   const initialVariant =
     details.variants.find((variant) => variant.stockQuantity > 0) ?? details.variants[0];
   const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(
@@ -31,6 +37,8 @@ export function ProductDetails({ details }: { details: ItemDetails }) {
           variants={details.variants}
           selectedVariantId={selectedVariant?.id}
           onVariantSelect={setSelectedVariantId}
+          purchaseNotes={purchaseNotes}
+          isDemo={details.isDemo}
         />
         <SpecList
           brand={details.brand}

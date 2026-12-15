@@ -38,4 +38,12 @@ export const storeClientApi = {
   loadDemo: () => api.post<{ items: number; variants: number }>("/demo"),
 
   removeDemo: () => api.delete<{ items: number }>("/demo"),
+
+  contact: (payload: { name: string; email: string; subject: string; message: string; website?: string }) =>
+    api.post<{ ok: true }>("/contact", payload),
+
+  subscribe: (payload: { email: string; website?: string }) => api.post<{ ok: true }>("/newsletter", payload),
+
+  setMessageHandled: (id: string, handled: boolean) =>
+    api.patch<{ ok: true }>(`/admin/message/${id}`, { handled }),
 };

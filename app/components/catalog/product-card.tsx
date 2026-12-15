@@ -25,7 +25,10 @@ export function ProductCard({ item }: { item: ItemListItem }) {
       </ViewTransition>
 
       <div className="mt-3 flex items-start justify-between">
-        <Eyebrow>{item.brand}</Eyebrow>
+        <Eyebrow>
+          {item.brand}
+          {item.isDemo && <span className="ml-2 border border-border px-1.5 py-0.5">Demo listing</span>}
+        </Eyebrow>
         {variants.length > 0 && (
           <div className="flex gap-1.5 pt-1">
             {variants.slice(0, 3).map((v) => (

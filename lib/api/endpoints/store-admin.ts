@@ -4,6 +4,7 @@ import { db } from "@/lib/server/db";
 import { getAdminOrder, getOrderStats, listOrders } from "@/lib/server/order/service";
 import type { ListOrdersQuery } from "@/lib/server/order/schema";
 import { getStoreSettingsForAdmin } from "@/lib/server/settings/service";
+import { listInbox } from "@/lib/server/inbox/service";
 
 /** Server-side admin reads for orders and settings, session-checked. */
 export const storeAdminApi = {
@@ -22,6 +23,10 @@ export const storeAdminApi = {
   settings: async () => {
     await requireSuperAdmin();
     return getStoreSettingsForAdmin(db());
+  },
+  inbox: async () => {
+    await requireEditor();
+    return listInbox(db());
   },
   demoItemCount: async () => {
     await requireSuperAdmin();

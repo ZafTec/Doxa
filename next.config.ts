@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       ...(asset ? [asset.pattern] : []),
+      // Demo catalog stock photos (Unsplash License, see docs/demo-data.md).
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
       // The existing MinIO bucket, so images uploaded before the move keep rendering.
       { protocol: "https", hostname: "storage.zaftech.co", pathname: "/doxa-assets/**" },
       // Legacy seed data predating object storage. TODO: drop once all

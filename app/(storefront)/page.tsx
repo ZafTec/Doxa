@@ -46,6 +46,7 @@ export default async function HomePage({
   const currentPage = Math.max(1, parseInt(asString(sp.page) ?? "1", 10) || 1);
   const brand = asCsv(sp.brand);
   const category = asCsv(sp.category);
+  const q = asString(sp.q)?.trim().slice(0, 100) || undefined;
 
   // Fetch catalog + categories in parallel; both feed UI controls.
   const [result, categoryRows, allBrandsResult] = await Promise.all([
@@ -53,6 +54,7 @@ export default async function HomePage({
       .list({
         brand,
         category,
+        q,
         pageNumber: currentPage - 1,
         pageSize: PAGE_SIZE,
       })
@@ -75,6 +77,9 @@ export default async function HomePage({
   }));
 
   const filters: ActiveFilter[] = [];
+  if (q) {
+    filters.push({ key: "q", label: `Search: ${q}`, removeHref: hrefWithout(sp, "q") });
+  }
   if (brand?.length) {
     filters.push({
       key: "brand",
