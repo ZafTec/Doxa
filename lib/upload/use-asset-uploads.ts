@@ -49,8 +49,9 @@ function axiosCancelled(err: unknown): boolean {
   return (
     typeof err === "object" &&
     err !== null &&
-    "code" in err &&
-    (err as { code?: string }).code === "ERR_CANCELED"
+    ((err as { code?: string }).code === "ERR_CANCELED" ||
+      (err as { name?: string }).name === "AbortError" ||
+      (err as { name?: string }).name === "BlobRequestAbortedError")
   );
 }
 
@@ -98,7 +99,7 @@ export function useAssetUploads({
       });
 
       patchItem(item.id, { status: "uploading" });
-      await uploadAssetFile(ticket.uploadUrl, item.file, ticket.headers, {
+      await uploadAssetFile(ticket, item.file, {
         signal: controller.signal,
         onProgress: ({ loaded, total, percent }) => {
           patchItem(item.id, { loaded, total, percent });

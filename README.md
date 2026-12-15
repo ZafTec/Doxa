@@ -114,7 +114,9 @@ cache. Admin writes invalidate the cached catalog right away.
    works: it sets `DATABASE_URL` (pooled, used at runtime) and
    `DATABASE_URL_UNPOOLED` (direct, used for migrations).
 3. Set the remaining environment variables from `.env.example`:
-   `NEXT_PUBLIC_SITE_URL`, `JWT_SECRET`, `SETUP_TOKEN`, and optionally
+   `NEXT_PUBLIC_SITE_URL`, `JWT_SECRET`, `SETUP_TOKEN`,
+   `BOOTSTRAP_ADMIN_EMAIL` (kept as a protected super admin on every build),
+   and optionally
    `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and the `S3_*` and
    `ASSET_PUBLIC_BASE_URL` storage settings.
 4. For Google sign-in, add `https://<your-domain>/api/auth/google/callback`
@@ -126,8 +128,9 @@ cache. Admin writes invalidate the cached catalog right away.
    that it does nothing. If preview deployments share the production
    database, they migrate it too; give previews their own database branch if
    that matters.
-6. Open `/admin/setup`, paste `SETUP_TOKEN` and create the first super admin
-   with your email and a password. The page closes once a super admin exists.
+6. Sign in at `/admin/login`: the `BOOTSTRAP_ADMIN_EMAIL` super admin can use
+   Google right away. To use a password instead, open `/admin/setup`, paste
+   `SETUP_TOKEN` and set it; the page closes once a super admin has a password.
 7. In the admin panel, open Store settings to set the delivery fee, payment
    methods and contact details, and load the demo catalog if you want one.
 
@@ -141,8 +144,9 @@ cache. Admin writes invalidate the cached catalog right away.
   only lets in emails that already have an admin account.
 - Passwords are hashed with scrypt. Five wrong passwords lock the account for
   15 minutes. Changing a password signs out the account's other sessions.
-- Super admins add staff under Admin Users with a starting password, and can
-  reset it there. Everyone changes their own password under Your account.
+- Super admins add more super admins and editors under Admin Users (role,
+  optional starting password), change roles, reset passwords and remove
+  access. The bootstrap super admin is protected from being demoted or removed. Everyone changes their own password under Your account.
 
 ## Orders and payments
 
@@ -164,9 +168,13 @@ unticking "Demo listing" on an item keeps it when the demo catalog is removed.
 
 ### Image storage
 
-Uploads go straight from the browser to the bucket through presigned URLs,
-then the API records them. Any S3-compatible store works; Cloudflare R2 is the
-suggested default (10 GB storage free, no egress fees). For R2:
+Uploads go straight from the browser to storage, then the API records them.
+
+On Vercel the project uses **Vercel Blob** (store `doxa-images`, connected to
+the project, which sets `BLOB_READ_WRITE_TOKEN`). The API hands the browser a
+short-lived client token locked to one file path, image type and size limit.
+When `BLOB_READ_WRITE_TOKEN` isn't set, any S3-compatible bucket works through
+presigned URLs instead; Cloudflare R2 is a good choice. For R2:
 
 - Create a bucket and an R2 API token with Object Read & Write on it. Use the
   account's S3 endpoint as `S3_ENDPOINT` and `auto` as `S3_REGION`.

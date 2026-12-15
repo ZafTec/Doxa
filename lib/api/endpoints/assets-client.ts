@@ -1,4 +1,5 @@
 import axios from "axios";
+import { put } from "@vercel/blob/client";
 import { api } from "../client";
 import type {
   Asset,
@@ -29,28 +30,40 @@ export type UploadProgress = {
 };
 
 /**
- * PUTs raw file bytes directly to object storage via a presigned URL.
- * Deliberately bypasses `apiClient`: this request targets the storage
- * bucket, not this app's API, and must not carry the API's JSON content type.
+ * Sends the file bytes straight to object storage, never through this app's
+ * API: a presigned PUT for S3-compatible buckets, or a scoped client token for
+ * Vercel Blob. Deliberately bypasses `apiClient` (no JSON content type, no
+ * session cookie).
  */
 export async function uploadAssetFile(
-  uploadUrl: string,
+  ticket: PresignAssetUploadTicket,
   file: File,
-  headers: Record<string, string>,
   options: {
     signal?: AbortSignal;
     onProgress: (progress: UploadProgress) => void;
   },
 ): Promise<void> {
-  await axios.put(uploadUrl, file, {
-    headers,
+  const report = (loaded: number) => {
+    const total = file.size;
+    const percent = total === 0 ? 0 : Math.min(100, Math.round((loaded / total) * 100));
+    options.onProgress({ loaded, total, percent });
+  };
+
+  if (ticket.provider === "vercel-blob" && ticket.clientToken) {
+    await put(ticket.key, file, {
+      access: "public",
+      token: ticket.clientToken,
+      contentType: file.type,
+      abortSignal: options.signal,
+      onUploadProgress: ({ loaded }) => report(loaded),
+    });
+    return;
+  }
+
+  await axios.put(ticket.uploadUrl, file, {
+    headers: ticket.headers,
     signal: options.signal,
     withCredentials: false,
-    onUploadProgress: ({ loaded }) => {
-      const total = file.size;
-      const percent = total === 0 ? 0 : Math.min(100, Math.round((loaded / total) * 100));
-
-      options.onProgress({ loaded, total, percent });
-    },
+    onUploadProgress: ({ loaded }) => report(loaded),
   });
 }

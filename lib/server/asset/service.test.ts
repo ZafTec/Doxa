@@ -75,6 +75,7 @@ describe("asset service", () => {
       const ticket = await service.presignUpload(presignDto);
 
       expect(ticket.uploadUrl).toBe("https://storage.example.com/signed");
+      expect(ticket.provider).toBe("s3");
       expect(ticket.key.startsWith(`item-variants/${VARIANT_ID}/`)).toBe(true);
       expect(ticket.headers).toEqual({ "Content-Type": "image/jpeg" });
       expect(storage.presignPut).toHaveBeenCalledWith(ticket.key, "image/jpeg", ticket.expiresIn);
@@ -220,5 +221,35 @@ describe("asset service", () => {
 
       expect(storage.delete).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("vercel blob uploads", () => {
+  it("hands out a client token instead of a presigned URL", async () => {
+    const { createAssetService } = await import("./service");
+    const clientUploadToken = mock(async () => "vercel_blob_client_token");
+    const service = createAssetService({
+      prisma: {
+        itemVariant: { findUnique: mock(async () => ({ id: "variant-1" })) },
+        asset: { count: mock(async () => 0) },
+      } as never,
+      storage: {
+        presignPut: mock(),
+        stat: mock(),
+        write: mock(),
+        delete: mock(),
+        clientUploadToken,
+      },
+      publicUrl: (key) => `https://store.public.blob.vercel-storage.com/${key}`,
+    });
+    const ticket = await service.presignUpload({
+      itemVariantId: "variant-1",
+      fileName: "a.jpg",
+      contentType: "image/jpeg",
+      size: 100,
+    });
+    expect(ticket.provider).toBe("vercel-blob");
+    expect(ticket.clientToken).toBe("vercel_blob_client_token");
+    expect(clientUploadToken).toHaveBeenCalledWith(ticket.key, "image/jpeg", expect.any(Number), ticket.expiresIn);
   });
 });

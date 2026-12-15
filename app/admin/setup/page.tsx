@@ -20,7 +20,7 @@ export default async function AdminSetupPage() {
           <>
             <p className="mb-6 text-sm text-muted-foreground">
               Paste the <code>SETUP_TOKEN</code> from the deployment&apos;s environment variables and
-              choose your sign-in. This page closes for good once a super admin exists.
+              choose your sign-in. This page closes for good once a super admin has a password.
             </p>
             <SetupForm />
           </>

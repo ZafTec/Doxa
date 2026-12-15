@@ -84,8 +84,9 @@ export function createAssetService({
     contentType: string;
     size: number;
     etag: string;
+    url?: string;
   }) {
-    const url = publicUrl(record.key);
+    const url = record.url ?? publicUrl(record.key);
     const existingCount = await prisma.asset.count({
       where: { itemVariantId: record.itemVariantId },
     });
@@ -118,10 +119,29 @@ export function createAssetService({
       await enforceAssetCapacity(dto.itemVariantId);
 
       const key = buildAssetKey(dto.itemVariantId, dto.contentType);
+
+      if (storage.clientUploadToken) {
+        const clientToken = await storage.clientUploadToken(
+          key,
+          dto.contentType,
+          MAX_IMAGE_SIZE,
+          PRESIGN_EXPIRES_IN_SECONDS,
+        );
+        return {
+          key,
+          provider: "vercel-blob" as const,
+          uploadUrl: "",
+          clientToken,
+          expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
+          headers: { "Content-Type": dto.contentType },
+        };
+      }
+
       const uploadUrl = await storage.presignPut(key, dto.contentType, PRESIGN_EXPIRES_IN_SECONDS);
 
       return {
         key,
+        provider: "s3" as const,
         uploadUrl,
         expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
         headers: { "Content-Type": dto.contentType },
@@ -152,6 +172,7 @@ export function createAssetService({
         contentType: dto.expectedContentType,
         size: stat.size,
         etag: stat.etag,
+        url: stat.url,
       });
     },
 
@@ -211,6 +232,7 @@ export function createAssetService({
         contentType,
         size: stat.size,
         etag: stat.etag,
+        url: stat.url,
       });
     },
 

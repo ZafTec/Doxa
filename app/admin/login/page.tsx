@@ -42,11 +42,11 @@ export default async function AdminLoginPage({
 
         {setupOpen && (
           <p className="mb-6 border border-border px-4 py-3 text-sm">
-            No super admin exists yet.{" "}
+            No super admin has a password yet.{" "}
             <Link href="/admin/setup" className="underline underline-offset-4">
-              Set up the first one
-            </Link>
-            .
+              Set one up
+            </Link>{" "}
+            (or continue with Google).
           </p>
         )}
 

@@ -286,7 +286,12 @@ function isOptimizableHost(url: string): boolean {
     // instead of a permanently-400ing /_next/image request.
     const assetHost = process.env.NEXT_PUBLIC_ASSET_HOST;
     if (hostname === "localhost" || hostname === "127.0.0.1") return false;
-    return hostname === "storage.zaftech.co" || (!!assetHost && hostname === assetHost);
+    return (
+      hostname === "storage.zaftech.co" ||
+      hostname === "images.unsplash.com" ||
+      hostname.endsWith(".public.blob.vercel-storage.com") ||
+      (!!assetHost && hostname === assetHost)
+    );
   } catch {
     return false;
   }
