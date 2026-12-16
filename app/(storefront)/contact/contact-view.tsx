@@ -77,7 +77,7 @@ export function ContactPageView({
   const label = (text: string, hint?: string) => (
     <span className={eyebrowBaseClassName + " block text-muted-foreground"}>
       {text}
-      {hint && <span className="ml-2 normal-case tracking-normal">{hint}</span>}
+      {hint && <span className="ml-2 normal-case tracking-normal">{` ${hint}`}</span>}
     </span>
   );
   const fieldError = (key: keyof Errors) =>
