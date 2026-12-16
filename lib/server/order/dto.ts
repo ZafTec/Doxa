@@ -18,6 +18,32 @@ export type OrderEventDto = {
   type: string;
   message: string;
   actor: string | null;
+  status: OrderStatus | null;
+  customerVisible: boolean;
+  createdAt: string;
+};
+
+/** One entry on the customer's timeline. No staff names. */
+export type CustomerTimelineEventDto = {
+  id: string;
+  type: string;
+  status: OrderStatus | null;
+  message: string;
+  createdAt: string;
+};
+
+export type NotificationLogDto = {
+  id: string;
+  orderId: string | null;
+  orderNumber: string | null;
+  template: string;
+  channel: "SMS" | "EMAIL";
+  recipient: string;
+  subject: string | null;
+  body: string;
+  status: "LOGGED" | "SENT" | "FAILED";
+  provider: string;
+  error: string | null;
   createdAt: string;
 };
 
@@ -37,6 +63,11 @@ export type GuestOrderDto = {
   deliveryFee: number;
   total: number;
   lines: OrderLineDto[];
+  /** Calendar days as ISO strings (UTC midnight), or null when not set. */
+  deliveryWindowStart: string | null;
+  deliveryWindowEnd: string | null;
+  /** Customer-facing history, oldest first. */
+  timeline: CustomerTimelineEventDto[];
   createdAt: string;
 };
 
@@ -46,6 +77,7 @@ export type AdminOrderDto = GuestOrderDto & {
   email: string | null;
   notes: string | null;
   events: OrderEventDto[];
+  notifications: NotificationLogDto[];
   updatedAt: string;
 };
 

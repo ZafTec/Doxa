@@ -7,6 +7,7 @@ import type { AdminRole } from "@/lib/api";
 const links: Array<{ label: string; href: string; requires?: AdminRole }> = [
   { label: "Dashboard", href: "/admin" },
   { label: "Orders", href: "/admin/orders" },
+  { label: "Notifications", href: "/admin/notifications" },
   { label: "Items", href: "/admin/items" },
   { label: "Inventory", href: "/admin/inventory" },
   { label: "Categories", href: "/admin/categories" },

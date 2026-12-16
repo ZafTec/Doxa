@@ -15,6 +15,7 @@ export type RateLimitRule = {
 export const RATE_LIMITS = {
   contact: { name: "contact", limit: 5, windowMs: 60 * 60 * 1000, message: "You've sent a few messages already. Please try again in an hour." },
   newsletter: { name: "newsletter", limit: 10, windowMs: 60 * 60 * 1000, message: "Too many sign-ups from this connection. Please try again later." },
+  track: { name: "track", limit: 20, windowMs: 60 * 60 * 1000, message: "Too many lookups from this connection. Please try again in an hour, or contact us with your order number." },
   unsubscribe: { name: "unsubscribe", limit: 20, windowMs: 60 * 60 * 1000, message: "Too many requests. Please try again later." },
 } satisfies Record<string, RateLimitRule>;
 

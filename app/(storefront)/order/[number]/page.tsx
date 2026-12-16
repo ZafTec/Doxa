@@ -15,6 +15,9 @@ import { formatPrice } from "@/lib/util/money";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { buttonVariants } from "@/app/components/ui/button";
 import { ProductImage } from "@/app/components/product-image";
+import { OrderNumberHero } from "@/app/components/order-number";
+import { OrderTimeline, stepTimes } from "@/app/components/order-timeline";
+import { formatDeliveryWindow, formatOrderTime } from "@/lib/util/order-number";
 
 export const metadata: Metadata = { title: "Your order", robots: noindex };
 export const dynamic = "force-dynamic";
@@ -39,7 +42,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <p className="mb-8 text-sm text-muted-foreground">
           The link may be incomplete. Look it up with your order number and phone instead.
         </p>
-        <Link href="/track-order" className={buttonVariants({ size: "sm" })}>
+        <Link href={`/track-order?number=${encodeURIComponent(number)}`} className={buttonVariants({ size: "sm" })}>
           Track an order
         </Link>
       </div>
@@ -51,10 +54,14 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const awaitingTransfer =
     order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED";
 
+  const reached = stepTimes(order.timeline);
+  const deliveryWindow = formatDeliveryWindow(order.deliveryWindowStart, order.deliveryWindowEnd);
+  const open = order.status !== "CANCELLED" && order.status !== "DELIVERED";
+
   return (
     <div className="mx-auto w-full max-w-[880px] px-6 py-16 md:px-12">
       <Eyebrow as="p" className="mb-2">
-        Order {order.number}
+        Placed {formatOrderTime(order.createdAt)}
       </Eyebrow>
       <h1 className="mb-2 text-3xl font-semibold tracking-tight">
         {order.status === "CANCELLED"
@@ -63,15 +70,29 @@ export default async function OrderPage({ params, searchParams }: Props) {
             ? "Delivered. Enjoy your watch."
             : `Thank you, ${order.customerName.split(" ")[0]}.`}
       </h1>
-      <p className="mb-10 text-sm text-muted-foreground">
+      <p className="mb-8 text-sm text-muted-foreground">
         {order.status === "PENDING"
           ? `We received your order and will call ${formatEthiopianPhone(order.phone)} to confirm delivery.`
-          : `Status: ${ORDER_STATUS_LABELS[order.status]}.`}{" "}
-        Keep this page&apos;s link, or look the order up later with its number and your phone.
+          : `Status: ${ORDER_STATUS_LABELS[order.status]}.`}
       </p>
 
+      <OrderNumberHero
+        number={order.number}
+        copyLink
+        className="mb-12"
+        note={
+          <>
+            Keep this number. With the phone you ordered with, it&apos;s how you find this order again on{" "}
+            <Link href={`/track-order?number=${order.number}`} className="text-foreground underline underline-offset-4">
+              Track an order
+            </Link>
+            , and it&apos;s what to give us if you call.
+          </>
+        }
+      />
+
       {order.status !== "CANCELLED" && (
-        <ol className="mb-12 grid grid-cols-4 gap-2 text-center">
+        <ol className={(open ? "mb-6" : "mb-12") + " grid grid-cols-4 gap-2 text-center"}>
           {PROGRESS.map((s, i) => (
             <li
               key={s}
@@ -81,9 +102,21 @@ export default async function OrderPage({ params, searchParams }: Props) {
               }
             >
               {ORDER_STATUS_LABELS[s]}
+              {i <= step && reached[s] && (
+                <span className="mt-1 block text-[11px] normal-case tracking-normal text-muted-foreground tabular-nums">
+                  {formatOrderTime(reached[s]!)}
+                </span>
+              )}
             </li>
           ))}
         </ol>
+      )}
+
+      {open && (
+        <p className="mb-12 text-sm">
+          <span className="text-muted-foreground">Expected delivery: </span>
+          {deliveryWindow ?? settings.deliveryEstimate ?? "we'll agree a time when we call you"}
+        </p>
       )}
 
       {awaitingTransfer && settings.bankTransferInstructions && (
@@ -166,6 +199,15 @@ export default async function OrderPage({ params, searchParams }: Props) {
           )}
         </aside>
       </div>
+
+      {order.timeline.length > 0 && (
+        <section className="mt-14">
+          <Eyebrow as="h2" className="mb-5 block">
+            Order history
+          </Eyebrow>
+          <OrderTimeline events={order.timeline} />
+        </section>
+      )}
     </div>
   );
 }

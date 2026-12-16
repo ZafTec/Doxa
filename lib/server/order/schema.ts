@@ -8,6 +8,7 @@ import {
   PAYMENT_STATUSES,
   normalizeEthiopianPhone,
 } from "@/lib/content/commerce";
+import { normalizeOrderNumber } from "@/lib/util/order-number";
 
 export const orderLinesSchema = z
   .array(
@@ -73,16 +74,48 @@ export const listOrdersQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
 });
 
+const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-18");
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => (v ? v : undefined));
+
 export const updateOrderSchema = z
   .object({
     status: z.enum(ORDER_STATUSES).optional(),
     paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
-    note: z.string().trim().max(1000).optional(),
+    /** Internal staff note, never shown to the customer. */
+    note: optionalText(1000),
+    /** Shown on the customer's timeline and added to the notification. */
+    customerMessage: optionalText(500),
+    /** Set or clear (null) the delivery window. */
+    deliveryWindow: z
+      .object({ start: calendarDay, end: calendarDay.optional() })
+      .refine((w) => !w.end || w.end >= w.start, { message: "The window must end on or after its first day", path: ["end"] })
+      .nullable()
+      .optional(),
   })
-  .refine((v) => v.status || v.paymentStatus || v.note, "Nothing to update");
+  .refine(
+    (v) => v.status || v.paymentStatus || v.note || v.customerMessage || v.deliveryWindow !== undefined,
+    "Nothing to update",
+  );
 
 export const trackOrderSchema = z.object({
-  number: z.string().trim().toUpperCase().max(20),
+  number: z
+    .string()
+    .max(40)
+    .transform((value, ctx) => {
+      const number = normalizeOrderNumber(value);
+      if (!number) {
+        ctx.addIssue({ code: "custom", message: "Order numbers look like DX-7K3F9Q" });
+        return z.NEVER;
+      }
+      return number;
+    }),
   phone: phoneSchema,
 });
 

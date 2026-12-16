@@ -5,10 +5,11 @@ import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } fro
 import { ApiError, badRequest, conflict, notFound } from "@/lib/server/errors";
 import { getStoreSettings } from "@/lib/server/settings/service";
 import { safeEqual } from "@/lib/server/auth/password";
-import type { AdminOrderDto, AdminOrderListItemDto, GuestOrderDto } from "./dto";
+import type { AdminOrderDto, AdminOrderListItemDto, GuestOrderDto, NotificationLogDto } from "./dto";
 import { recordStockMovement } from "@/lib/server/inventory/service";
 import { generateAccessToken, generateOrderNumber } from "./number";
 import { priceLines, type Quote } from "./pricing";
+import { formatDeliveryWindow } from "@/lib/util/order-number";
 import type { CreateOrderDto, ListOrdersQuery, OrderLineInput, UpdateOrderDto } from "./schema";
 
 const variantPricingSelect = {
@@ -27,7 +28,13 @@ const orderInclude = {
   events: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.OrderInclude;
 
+const adminOrderInclude = {
+  ...orderInclude,
+  notifications: { orderBy: { createdAt: "desc" } },
+} satisfies Prisma.OrderInclude;
+
 type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
+type AdminOrderWithRelations = Prisma.OrderGetPayload<{ include: typeof adminOrderInclude }>;
 
 export const ADMIN_ORDERS_PAGE_SIZE = 25;
 
@@ -124,6 +131,8 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderDto): 
             events: {
               create: {
                 type: "created",
+                status: "PENDING",
+                customerVisible: true,
                 message: `Order placed, ${PAYMENT_METHOD_LABELS[input.paymentMethod].toLowerCase()}`,
               },
             },
@@ -184,11 +193,42 @@ export function toGuestOrderDto(order: OrderWithRelations): GuestOrderDto {
     deliveryFee: order.deliveryFee,
     total: order.total,
     lines: toLines(order),
+    deliveryWindowStart: order.deliveryWindowStart?.toISOString() ?? null,
+    deliveryWindowEnd: order.deliveryWindowEnd?.toISOString() ?? null,
+    timeline: order.events
+      .filter((e) => e.customerVisible)
+      .map((e) => ({
+        id: e.id,
+        type: e.type,
+        status: e.status,
+        message: e.message,
+        createdAt: e.createdAt.toISOString(),
+      })),
     createdAt: order.createdAt.toISOString(),
   };
 }
 
-export function toAdminOrderDto(order: OrderWithRelations): AdminOrderDto {
+export function toNotificationLogDto(
+  n: Prisma.NotificationLogGetPayload<object>,
+  orderNumber: string | null,
+): NotificationLogDto {
+  return {
+    id: n.id,
+    orderId: n.orderId,
+    orderNumber,
+    template: n.template,
+    channel: n.channel,
+    recipient: n.recipient,
+    subject: n.subject,
+    body: n.body,
+    status: n.status,
+    provider: n.provider,
+    error: n.error,
+    createdAt: n.createdAt.toISOString(),
+  };
+}
+
+export function toAdminOrderDto(order: AdminOrderWithRelations): AdminOrderDto {
   return {
     ...toGuestOrderDto(order),
     id: order.id,
@@ -199,8 +239,11 @@ export function toAdminOrderDto(order: OrderWithRelations): AdminOrderDto {
       type: e.type,
       message: e.message,
       actor: e.actor,
+      status: e.status,
+      customerVisible: e.customerVisible,
       createdAt: e.createdAt.toISOString(),
     })),
+    notifications: order.notifications.map((n) => toNotificationLogDto(n, order.number)),
     updatedAt: order.updatedAt.toISOString(),
   };
 }
@@ -273,27 +316,42 @@ export async function listOrders(
 }
 
 export async function getAdminOrder(prisma: PrismaClient, id: string): Promise<AdminOrderDto> {
-  const order = await prisma.order.findUnique({ where: { id }, include: orderInclude });
+  const order = await prisma.order.findUnique({ where: { id }, include: adminOrderInclude });
   if (!order) throw notFound("Order not found");
   return toAdminOrderDto(order);
 }
 
+/** "2026-12-18" -> the stored calendar day (UTC midnight). */
+function calendarDay(day: string): Date {
+  return new Date(`${day}T00:00:00.000Z`);
+}
+
+export type OrderUpdateResult = {
+  order: AdminOrderDto;
+  /** The status the order moved to, when it moved. Drives notifications. */
+  statusChangedTo: OrderStatus | null;
+};
+
 /**
- * Staff update: status (following ORDER_TRANSITIONS), payment status and/or
- * a note. Every change is written to the order history with who made it.
- * Cancelling puts the stock back.
+ * Staff update: status (following ORDER_TRANSITIONS), payment status, delivery
+ * window, a message for the customer and/or an internal note. Every change is
+ * written to the order history with who made it; status, payment, window and
+ * customer messages also show on the customer's timeline. Cancelling puts the
+ * stock back.
  */
 export async function updateOrder(
   prisma: PrismaClient,
   id: string,
   actor: string,
   input: UpdateOrderDto,
-): Promise<AdminOrderDto> {
+): Promise<OrderUpdateResult> {
+  let statusChangedTo: OrderStatus | null = null;
   await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
     if (!order) throw notFound("Order not found");
 
-    const events: Array<{ type: string; message: string }> = [];
+    type NewEvent = { type: string; message: string; status?: OrderStatus; customerVisible?: boolean };
+    const events: NewEvent[] = [];
     const data: Prisma.OrderUpdateInput = {};
 
     if (input.status && input.status !== order.status) {
@@ -303,7 +361,13 @@ export async function updateOrder(
         );
       }
       data.status = input.status;
-      events.push({ type: "status", message: `Status: ${ORDER_STATUS_LABELS[input.status]}` });
+      statusChangedTo = input.status;
+      events.push({
+        type: "status",
+        status: input.status,
+        customerVisible: true,
+        message: `Status: ${ORDER_STATUS_LABELS[input.status]}`,
+      });
 
       if (input.status === "CANCELLED") {
         for (const item of order.items) {
@@ -328,17 +392,80 @@ export async function updateOrder(
 
     if (input.paymentStatus && input.paymentStatus !== order.paymentStatus) {
       data.paymentStatus = input.paymentStatus;
-      events.push({ type: "payment", message: `Payment: ${PAYMENT_STATUS_LABELS[input.paymentStatus]}` });
+      events.push({
+        type: "payment",
+        customerVisible: true,
+        message: `Payment: ${PAYMENT_STATUS_LABELS[input.paymentStatus]}`,
+      });
     }
 
+    if (input.deliveryWindow !== undefined) {
+      const start = input.deliveryWindow ? calendarDay(input.deliveryWindow.start) : null;
+      const end = input.deliveryWindow ? calendarDay(input.deliveryWindow.end ?? input.deliveryWindow.start) : null;
+      const changed =
+        (start?.getTime() ?? null) !== (order.deliveryWindowStart?.getTime() ?? null) ||
+        (end?.getTime() ?? null) !== (order.deliveryWindowEnd?.getTime() ?? null);
+      if (changed) {
+        data.deliveryWindowStart = start;
+        data.deliveryWindowEnd = end;
+        const window = formatDeliveryWindow(start?.toISOString() ?? null, end?.toISOString() ?? null);
+        events.push(
+          window
+            ? { type: "delivery_window", customerVisible: true, message: `Expected delivery: ${window}` }
+            : { type: "delivery_window", message: "Delivery window cleared" },
+        );
+      }
+    }
+
+    if (input.customerMessage) events.push({ type: "message", customerVisible: true, message: input.customerMessage });
     if (input.note) events.push({ type: "note", message: input.note });
 
     if (events.length === 0) return;
+    const now = new Date();
     await tx.order.update({
       where: { id },
-      data: { ...data, events: { create: events.map((e) => ({ ...e, actor })) } },
+      data: {
+        ...data,
+        events: {
+          // One change can write several events; a millisecond apart keeps their order stable.
+          create: events.map((e, i) => ({
+            type: e.type,
+            message: e.message,
+            status: e.status ?? null,
+            customerVisible: e.customerVisible ?? false,
+            actor,
+            createdAt: new Date(now.getTime() + i),
+          })),
+        },
+      },
     });
   });
-  return getAdminOrder(prisma, id);
+  return { order: await getAdminOrder(prisma, id), statusChangedTo };
 }
 
+export const NOTIFICATIONS_PAGE_SIZE = 50;
+
+/** The notification log across all orders, newest first. */
+export async function listNotifications(
+  prisma: PrismaClient,
+  query: { channel?: "SMS" | "EMAIL"; page?: number },
+): Promise<{ data: NotificationLogDto[]; totalCount: number; page: number; pageSize: number }> {
+  const page = query.page ?? 1;
+  const where: Prisma.NotificationLogWhereInput = query.channel ? { channel: query.channel } : {};
+  const [totalCount, rows] = await Promise.all([
+    prisma.notificationLog.count({ where }),
+    prisma.notificationLog.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: NOTIFICATIONS_PAGE_SIZE,
+      skip: (page - 1) * NOTIFICATIONS_PAGE_SIZE,
+      include: { order: { select: { number: true } } },
+    }),
+  ]);
+  return {
+    totalCount,
+    page,
+    pageSize: NOTIFICATIONS_PAGE_SIZE,
+    data: rows.map((n) => toNotificationLogDto(n, n.order?.number ?? null)),
+  };
+}

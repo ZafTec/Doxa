@@ -195,6 +195,15 @@ Nothing is emailed until a provider is set (`RESEND_API_KEY` and `MAIL_FROM`). U
 then the newsletter is single opt-in and contact messages wait in Admin > Messages.
 See [docs/email.md](docs/email.md).
 
+## Order tracking and notifications
+
+Customers find an order with its number (DX-XXXXXX) and their phone at `/track-order`,
+and see a timeline of what happened and the expected delivery days. Staff move orders
+through their statuses in Admin > Orders, optionally with a message for the customer.
+Each change produces an SMS (and an email when the customer gave one) that is logged in
+Admin > Notifications but not sent until providers are connected. See
+[docs/notifications.md](docs/notifications.md).
+
 ## Demo data
 
 The demo catalog uses a placeholder brand ("Sample Watch Co.") and Unsplash
