@@ -54,7 +54,7 @@ export function UnsubscribeView({ token }: { token: string | null }) {
             {state.email
               ? `${state.email} won't get any more newsletter emails.`
               : "If that address was on the list, it won't get any more newsletter emails."}{" "}
-            Order updates for anything you buy still reach you.
+            This only stops the newsletter.
           </p>
           <Link href="/newsletter" className="text-sm underline underline-offset-4">
             Changed your mind? Sign up again
