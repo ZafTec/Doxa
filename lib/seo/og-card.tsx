@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- next/og draws <img>, next/image does not apply */
 import { ImageResponse } from "next/og";
-import { brandColors, markSvg, svgDataUrl, wordmarkSvg } from "@/lib/brand/logo-svg";
+import { brandColors, logoSvg, svgDataUrl } from "@/lib/brand/logo-svg";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -51,9 +51,8 @@ export function ogCard({ eyebrow, title, detail, photo }: { eyebrow: string; tit
     (
       <div style={{ width: "100%", height: "100%", display: "flex", backgroundColor: brandColors.ink }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: photo ? 640 : 1200, padding: 72 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <img src={svgDataUrl(markSvg(brandColors.paper))} width={56} height={56} alt="" />
-            <img src={svgDataUrl(wordmarkSvg(brandColors.paper))} width={116} height={28} alt="" />
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img src={svgDataUrl(logoSvg(brandColors.paper))} width={183} height={44} alt="Doxa" />
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 24, fontWeight: 500, letterSpacing: 3, textTransform: "uppercase", color: brandColors.muted }}>

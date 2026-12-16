@@ -6,6 +6,7 @@
  * - Mark: a "D" drawn as a watch case - flat left side, round right side,
  *   crown at 3 o'clock, hands at 10:10 like The Doxa Face's calm pose.
  * - Wordmark: geometric caps with even stroke weight and wide spacing.
+ * - Lockup (DoxaLogo): the mark takes the place of the D, reading D-O-X-A.
  */
 
 type SvgProps = { className?: string; title?: string };
@@ -54,24 +55,35 @@ export function DoxaWordmark({ className = "", title }: SvgProps) {
 }
 
 /**
- * Mark and wordmark side by side. `size` sets the mark height; the
- * wordmark follows at the cap height that lines up with the mark's case.
+ * The logo lockup: the mark stands in for the D, so it reads D-O-X-A with
+ * the watch case as the first letter. One SVG, aspect ratio 166:40, the
+ * case drawn on the wordmark's D outline at the same stroke weight.
+ * `size` sets the cap height.
  */
 export function DoxaLogo({
   size = "md",
   className = "",
-  showMark = true,
 }: {
   size?: "sm" | "md" | "lg";
   className?: string;
-  showMark?: boolean;
 }) {
-  const mark = { sm: "size-6", md: "size-8", lg: "size-12" }[size];
-  const word = { sm: "h-3.5", md: "h-[18px]", lg: "h-[27px]" }[size];
+  const h = { sm: "h-5", md: "h-6", lg: "h-9" }[size];
   return (
-    <span className={"inline-flex items-center gap-2 text-foreground " + className}>
-      {showMark && <DoxaMark className={mark} />}
-      <DoxaWordmark className={`${word} w-auto`} />
+    <span className={"inline-flex items-center text-foreground " + className}>
+      <svg viewBox="0 0 166 40" className={`${h} w-auto`} fill="currentColor" aria-hidden>
+        {/* D: the watch case - flat left side, round right side, crown at 3,
+            12 o'clock index, hands at 10:10. */}
+        <path d="M2.5 4H12.5A16 16 0 0 1 12.5 36H2.5Z" fill="none" stroke="currentColor" strokeWidth="5" />
+        <path d="M29 17.5h4.5v5H29z" />
+        <path d="M12.5 8.5v3.5" stroke="currentColor" strokeWidth="2" />
+        <path d="M12.5 20 6.43 16.5M12.5 20l8.66-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" />
+        <circle cx="12.5" cy="20" r="2" />
+        {/* OXA */}
+        <circle cx="61.5" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="5" />
+        <path d="M92 36 115.4 4H122L98.6 36ZM115.4 36 92 4H98.6L122 36Z" />
+        <path d="M134 36 147.2 4H152.8L166 36H160.4L150 10.79 139.6 36Z" />
+        <path d="M143.14 25h13.73v4.6h-13.73z" />
+      </svg>
       <span className="sr-only">Doxa</span>
     </span>
   );
