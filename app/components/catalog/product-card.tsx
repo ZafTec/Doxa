@@ -7,7 +7,15 @@ import { stockLevel, totalStock } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
 
-export function ProductCard({ item, lowStockThreshold }: { item: ItemListItem; lowStockThreshold: number }) {
+export function ProductCard({
+  item,
+  lowStockThreshold,
+  priority = false,
+}: {
+  item: ItemListItem;
+  lowStockThreshold: number;
+  priority?: boolean;
+}) {
   const title = itemTitle(item);
   const price = minPrice(item);
   const variants = item.itemVariants;
@@ -24,6 +32,7 @@ export function ProductCard({ item, lowStockThreshold }: { item: ItemListItem; l
             src={heroAsset}
             placeholderKey={item.id}
             alt={`${item.brand} ${title}`}
+            priority={priority}
             className={
               "transition-transform duration-500 group-hover:scale-[1.02]" + (level === "sold_out" ? " opacity-50 grayscale" : "")
             }

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { noindex } from "@/lib/seo/metadata";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { enabledPaymentMethods } from "@/lib/util/store-copy";
 import { CheckoutForm } from "./checkout-form";
 
-export const metadata: Metadata = {
-  title: "Checkout",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Checkout", robots: noindex };
 
 export const dynamic = "force-dynamic";
 

@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Mona_Sans, Geist_Mono } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
 import { ThemeEffect } from "./components/theme-effect";
 import { absoluteUrl, siteConfig } from "@/lib/seo/config";
+import { brandColors } from "@/lib/brand/logo-svg";
 
 const monaSans = Mona_Sans({
   variable: "--font-sans",
@@ -17,8 +18,22 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: brandColors.light },
+    { media: "(prefers-color-scheme: dark)", color: brandColors.ink },
+  ],
+  colorScheme: "light dark",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  category: "shopping",
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  formatDetection: { telephone: false, address: false, email: false },
+  appleWebApp: { title: siteConfig.name, statusBarStyle: "black-translucent" },
   title: {
     default: siteConfig.defaultTitle,
     template: siteConfig.titleTemplate,
@@ -31,8 +46,8 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     url: siteConfig.url,
     type: "website",
-    locale: "en_US",
-    images: [{ url: absoluteUrl(siteConfig.ogImagePath), width: 1200, height: 630 }],
+    locale: siteConfig.locale,
+    images: [{ url: absoluteUrl(siteConfig.ogImagePath), width: 1200, height: 630, alt: siteConfig.defaultTitle }],
   },
   twitter: {
     card: "summary_large_image",

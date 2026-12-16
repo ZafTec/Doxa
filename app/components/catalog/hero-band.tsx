@@ -40,7 +40,6 @@ export function HeroBand() {
             sizes="58vw"
             className="object-cover"
             priority
-            unoptimized
           />
         </div>
       </div>

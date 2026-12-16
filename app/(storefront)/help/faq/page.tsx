@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { paymentSummary } from "@/lib/util/store-copy";
 import { InfoPage } from "@/app/components/info-page";
 
-export const metadata: Metadata = { title: "FAQ" };
+export const metadata: Metadata = pageMetadata({
+  title: "FAQ",
+  description: "Answers to common questions about buying a watch from Doxa: ordering, payment, delivery and returns.",
+  path: "/help/faq",
+});
 // Reads store settings or the catalog; rendered per request (the reads are cached).
 export const dynamic = "force-dynamic";
 

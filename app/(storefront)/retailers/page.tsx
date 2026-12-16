@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { PlaceholderPage } from "@/app/components/ui/placeholder-page";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Retailers",
+  description: "Where to see and buy Doxa watches.",
+  path: "/retailers",
+  noindex: true,
+});
 
 // Backend contract for this page: RetailerLocation[] from lib/content/types.ts.
 // Renders as a searchable/filterable store locator once there's an endpoint

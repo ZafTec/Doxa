@@ -28,6 +28,7 @@ export function ProductDetails({
       <Gallery
         key={selectedVariant?.id ?? details.id}
         brand={details.brand}
+        title={`${details.brand} ${selectedVariant?.name ?? details.description}`}
         assets={selectedVariant?.assets ?? []}
         placeholderKey={details.id}
       />

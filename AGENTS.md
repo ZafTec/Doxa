@@ -79,6 +79,11 @@ The storefront itself is still guest-only in v1: no customer login, no `useSessi
   Markdown subset parsed by `lib/util/policy-text.ts` into data, never raw HTML.
 - The public URL comes from `resolveSiteUrl` in `lib/seo/config.ts`. Don't hard-code a
   domain anywhere; see `docs/custom-domain.md`.
+- Every storefront page gets its metadata from `pageMetadata()` in `lib/seo/metadata.ts`
+  (title, description, canonical, OG, Twitter, robots). New private or placeholder pages
+  pass `noindex: true`. Structured data comes from `lib/seo/json-ld.ts`. Collections live
+  at `/collections/<slug>` (slug derived from the category name, `lib/util/slug.ts`).
+  See `docs/seo.md`.
 
 **Admin auth exists** (`app/admin/`), separate from the storefront: email + password
 (`/api/auth/login`, scrypt hashes in `lib/server/auth/password.ts`, 5 failures lock for 15

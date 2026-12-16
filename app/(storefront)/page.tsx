@@ -5,7 +5,11 @@ import { FilterBar, type ActiveFilter } from "@/app/components/catalog/filter-ba
 import { FilterControls } from "@/app/components/catalog/filter-controls";
 import { CatalogGrid } from "@/app/components/catalog/catalog-grid";
 import { Pagination } from "@/app/components/catalog/pagination";
-import { absoluteUrl, siteConfig } from "@/lib/seo/config";
+import { siteConfig } from "@/lib/seo/config";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { collectionPath } from "@/lib/util/slug";
+import { JsonLd } from "@/app/components/json-ld";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/lib/util/stock";
 
@@ -16,10 +20,12 @@ const PAGE_SIZE = 9;
 /**
  * Keywords grow with the catalog on their own - every brand/category an
  * admin adds becomes a search term here without touching this file again.
- * `?brand=`/`?category=` filter variations all canonicalize back to `/` so
- * ranking signal doesn't split across near-duplicate filtered URLs.
+ * Filtered views canonicalize to the page they duplicate: a single category
+ * to its collection page, brand filters to `/`. Search results are noindex
+ * (thin, endless URL space); plain pages 2+ keep their own canonical.
  */
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const sp = await searchParams;
   const [categoryRows, brandsResult] = await Promise.all([
     categoriesApi.list().catch(() => []),
     itemsApi.list({ pageSize: 100 }).catch(() => null),
@@ -33,10 +39,20 @@ export async function generateMetadata(): Promise<Metadata> {
     ]),
   );
 
-  return {
+  const page = Math.max(1, parseInt(asString(sp.page) ?? "1", 10) || 1);
+  const category = asCsv(sp.category);
+  const filtered = Boolean(asString(sp.q) || asCsv(sp.brand) || category);
+  const path = category?.length === 1 ? collectionPath(category[0]) : !filtered && page > 1 ? `/?page=${page}` : "/";
+
+  const meta = pageMetadata({
+    title: page > 1 && !filtered ? `Watches, page ${page}` : "Watches with honest prices",
+    description: siteConfig.description,
+    path,
     keywords,
-    alternates: { canonical: absoluteUrl("/") },
-  };
+    noindex: Boolean(asString(sp.q)),
+  });
+  // The home page owns the plain brand title ("Doxa - Watches").
+  return page > 1 || filtered ? meta : { ...meta, title: { absolute: siteConfig.defaultTitle } };
 }
 
 export default async function HomePage({
@@ -104,6 +120,9 @@ export default async function HomePage({
 
   return (
     <>
+      {currentPage === 1 && !q && !brand && !category && (
+        <JsonLd data={[organizationJsonLd(settings), websiteJsonLd()]} />
+      )}
       <HeroBand />
       <FilterControls brands={brandOptions} categories={categoryOptions} />
       <FilterBar filters={filters} resultLabel={resultLabel} />

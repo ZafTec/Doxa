@@ -3,13 +3,17 @@
 import { useState, ViewTransition } from "react";
 import Image from "next/image";
 import { fallbackPlaceholder } from "@/lib/placeholders/watches";
+import { canOptimizeImage } from "@/lib/util/image";
 
 export function Gallery({
   brand,
+  title,
   assets,
   placeholderKey,
 }: {
   brand: string;
+  /** Full product name for alt text, e.g. "Seiko Presage Cocktail Time". */
+  title?: string;
   assets: string[];
   placeholderKey: string;
 }) {
@@ -38,7 +42,7 @@ export function Gallery({
                   : "border border-border hover:border-muted-foreground")
               }
             >
-              <Image src={url} alt="" fill sizes="72px" className="object-contain" unoptimized />
+              <Image src={url} alt="" fill sizes="72px" className="object-contain" unoptimized={!canOptimizeImage(url)} />
             </button>
           );
         })}
@@ -48,12 +52,12 @@ export function Gallery({
         <ViewTransition name={`item-image-${placeholderKey}`} share="morph">
           <Image
             src={mainUrl}
-            alt={`${brand} watch`}
+            alt={slots.length > 1 ? `${title ?? `${brand} watch`}, image ${active + 1} of ${slots.length}` : (title ?? `${brand} watch`)}
             width={560}
             height={560}
             sizes="(max-width: 768px) 100vw, 560px"
             className="h-auto w-full max-w-[560px] object-contain"
-            unoptimized
+            unoptimized={!canOptimizeImage(mainUrl)}
             priority
           />
         </ViewTransition>
