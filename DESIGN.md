@@ -236,6 +236,15 @@ Every interactive primitive is restrained and exact: state changes are signaled 
 weight, opacity, border, and a small active-state scale-down - never through color or
 shadow.
 
+### Hover and cursor (system-wide)
+Everything you can press says so twice: the hand cursor (a base rule in `globals.css`
+covers buttons, checkboxes, radios, selects and `summary`, since Tailwind v4's reset
+leaves buttons on the arrow) and a visible hover change. Disabled controls show
+`not-allowed`. Hovers stay in the language: text links darken their underline
+(`textLinkClassName`), compact actions go from muted to ink (`actionLinkClassName`),
+outline chips that are links or buttons pick up a muted fill, icon buttons a muted
+background, cards zoom their image or fill muted. Never a colour, never a shadow.
+
 ### Buttons
 - **Shape:** flat, zero radius.
 - **Two registers, never blended:** *Prominent CTA* is normal-case `text-sm font-medium`
@@ -280,7 +289,7 @@ wrong-looking outline is fixed at the base rule, never locally overridden.
 Header nav links are `text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground`
 with a `hover:text-foreground` transition and a `border-b border-transparent` reserved for
 an active-state underline. The logo is drawn, not typeset: `DoxaLogo` (mark plus
-wordmark) at `sm` in the header, sidebar, admin and error pages, `lg` in the footer. See
+watch-case D, then OXA) at `sm` in the header, sidebar, admin and error pages, `lg` in the footer. See
 "The Doxa Logo" below and `docs/brand.md`.
 
 ### The Doxa Face (signature component)
@@ -293,9 +302,10 @@ for it.
 
 ### The Doxa Logo
 A "D" drawn as a watch case (flat left side, round right side, crown at 3 o'clock, hands
-at 10:10) beside a geometric DOXA wordmark. One colour, `currentColor`, never on a
-rounded container. The mark is the favicon and app icon (paper on an ink square). Master
-files and rules live in `docs/brand.md`; never retype the wordmark as text.
+at 10:10). In the lockup the mark *is* the D: it reads D-O-X-A, the case drawn on the
+wordmark's D outline at the same stroke weight. One colour, `currentColor`, never on a
+rounded container. The mark alone is the favicon and app icon (paper on an ink square).
+Master files and rules live in `docs/brand.md`; never retype the wordmark as text.
 
 ### Motion
 - **Hover/focus feedback:** `transition-colors` for color/background-only changes,
@@ -318,9 +328,17 @@ files and rules live in `docs/brand.md`; never retype the wordmark as text.
 - **Same place, new content:** the catalog grid (`GridTransition`) crossfades on filter
   and search changes and slides 16px with pagination; watches in both grids glide to
   their new slot.
-- **Loading:** no route skeletons on the product page (they would break the morph).
-  Links show a 2px `LinkPending` line drawing across their bottom edge after 120ms, and
-  related watches stream in behind a skeleton that hands off with a short rise.
+- **Loading:** pages never sit empty while data loads. Grey `Skeleton` blocks
+  (`ui/skeleton.tsx`) stand in for content in its real footprint - same container, grid,
+  image ratios - inside a `LoadingRegion` that fades in after 100ms (fast loads never
+  flash) and announces "Loading" once. A faint shimmer crosses them every 1.6s, static
+  under reduced motion. Admin screens use route `loading.tsx` files
+  (`admin/components/skeletons.tsx`); the catalog, collections and order pages stream
+  their data behind in-page `Suspense` (storefront shapes in `components/skeletons.tsx`)
+  so filter and page changes keep the current grid and its crossfade. No route skeleton
+  on the product page (it would break the morph): links show a 2px `LinkPending` line
+  drawing across their bottom edge after 120ms, and related watches stream in behind a
+  skeleton that hands off with a short rise.
 - **Respect for reduced motion:** every animation collapses to `0s` under
   `prefers-reduced-motion: reduce`, including the signature morph; the pending line
   shows as a static rule instead of drawing.
