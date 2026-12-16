@@ -49,7 +49,16 @@ The storefront itself is still guest-only in v1: no customer login, no `useSessi
   re-prices from the DB (`pricing.ts`), takes stock with a conditional `updateMany` inside
   one transaction, and snapshots lines into `OrderItem`. Never trust client prices.
 - Guests reach their order through `/order/<number>?t=<accessToken>` or `/track-order`
-  (number + phone). Order statuses follow `ORDER_TRANSITIONS`; cancelling restocks.
+  (number + phone, rate limited; numbers are normalized by `lib/util/order-number.ts`, so
+  "dx hgv7f5" works). Order statuses follow `ORDER_TRANSITIONS`; cancelling restocks.
+- The order number is the shopper's key to their order: show it big, monospace and
+  copyable (`app/components/order-number.tsx`) wherever an order is shown to them.
+- `OrderEvent` is the order history. `customerVisible` events (placed, status changes,
+  payment, delivery window, messages to the customer) form the customer timeline; notes
+  and stock events stay internal. Write every order change through `updateOrder`.
+- Order notifications live in `lib/server/notify` (see `docs/notifications.md`): call
+  `notifyOrder()` inside `after()`. Nothing is sent until providers are set by env; every
+  message is written to `NotificationLog`.
 - Payment methods (`lib/content/commerce.ts`): `CASH_ON_DELIVERY`, `BANK_TRANSFER`. Add an
   online provider as a new enum value plus a branch in `createOrder`.
 - `StoreSettings` (single row, id 1) holds delivery fee, payment toggles, bank transfer
