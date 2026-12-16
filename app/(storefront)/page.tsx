@@ -4,6 +4,7 @@ import { HeroBand } from "@/app/components/catalog/hero-band";
 import { FilterBar, type ActiveFilter } from "@/app/components/catalog/filter-bar";
 import { FilterControls } from "@/app/components/catalog/filter-controls";
 import { CatalogGrid } from "@/app/components/catalog/catalog-grid";
+import { GridTransition } from "@/app/components/catalog/grid-transition";
 import { Pagination } from "@/app/components/catalog/pagination";
 import { siteConfig } from "@/lib/seo/config";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -127,7 +128,9 @@ export default async function HomePage({
       <FilterControls brands={brandOptions} categories={categoryOptions} />
       <FilterBar filters={filters} resultLabel={resultLabel} />
       <section className="mx-auto max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
-        <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+        <GridTransition viewKey={[q ?? "", brand?.join(",") ?? "", category?.join(",") ?? "", currentPage].join("|")}>
+          <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+        </GridTransition>
       </section>
       <Pagination
         currentPage={currentPage}

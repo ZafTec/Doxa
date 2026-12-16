@@ -34,6 +34,7 @@ export function Pagination({
       ) : (
         <Link
           href={hrefForPage(currentPage - 1)}
+          transitionTypes={["nav-back"]}
           className="flex items-center gap-1 px-4 py-2 transition-colors hover:bg-muted"
         >
           <ArrowLeft className="size-4" />
@@ -51,6 +52,7 @@ export function Pagination({
             <Link
               key={p}
               href={hrefForPage(p)}
+              transitionTypes={p < currentPage ? ["nav-back"] : ["nav-forward"]}
               aria-current={p === currentPage ? "page" : undefined}
               className={
                 "flex size-10 items-center justify-center transition-colors " +
@@ -71,6 +73,7 @@ export function Pagination({
       ) : (
         <Link
           href={hrefForPage(currentPage + 1)}
+          transitionTypes={["nav-forward"]}
           className="flex items-center gap-1 px-4 py-2 transition-colors hover:bg-muted"
         >
           Next

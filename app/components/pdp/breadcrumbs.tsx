@@ -16,6 +16,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
             {c.href && !isLast ? (
               <Link
                 href={c.href}
+                transitionTypes={["nav-back"]}
                 className={
                   eyebrowBaseClassName +
                   " text-muted-foreground transition-colors hover:text-foreground"

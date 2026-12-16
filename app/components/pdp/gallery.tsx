@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, ViewTransition } from "react";
+import { startTransition, useState, ViewTransition } from "react";
 import Image from "next/image";
 import { fallbackPlaceholder } from "@/lib/placeholders/watches";
 import { canOptimizeImage } from "@/lib/util/image";
@@ -32,7 +32,8 @@ export function Gallery({
             <button
               key={url + i}
               type="button"
-              onClick={() => setActive(i)}
+              // In a transition, so the main image crossfades (with the morph blur).
+              onClick={() => startTransition(() => setActive(i))}
               aria-label={`View image ${i + 1}`}
               aria-current={isActive}
               className={

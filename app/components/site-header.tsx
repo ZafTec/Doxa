@@ -6,6 +6,7 @@ import { useUiStore } from "@/lib/store";
 import { ThemeToggle } from "./theme-toggle";
 import { CartButton } from "./cart-button";
 import { IconButton } from "./ui/icon-button";
+import { LinkPending } from "./ui/link-pending";
 import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 const navLinks = [
@@ -18,7 +19,11 @@ export function SiteHeader() {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-border bg-background/80 backdrop-blur">
+    <header
+      className="sticky top-0 z-30 h-16 border-b border-border bg-background/80 backdrop-blur"
+      // Anchored during page transitions: content moves, the header doesn't.
+      style={{ viewTransitionName: "site-header" }}
+    >
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-20">
         <div className="flex items-center gap-6">
           <IconButton onClick={toggleSidebar} aria-label="Open menu">
@@ -34,9 +39,10 @@ export function SiteHeader() {
             <Link
               key={link.label}
               href={link.href}
-              className="border-b border-transparent py-5 text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+              className="relative border-b border-transparent py-5 text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
+              <LinkPending />
             </Link>
           ))}
         </nav>

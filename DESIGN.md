@@ -299,9 +299,23 @@ files and rules live in `docs/brand.md`; never retype the wordmark as text.
   buttons) instead of a color change.
 - **Signature transition:** a `View Transition`-driven image morph (catalog/related card
   -> PDP gallery, 320ms) with a brief mid-flight blur to hide pixel-interpolation
-  artifacts during the crop resize - a hand-off, not a show.
+  artifacts during the crop resize - a hand-off, not a show. Switching gallery images or
+  colours reuses it as a crossfade.
+- **Page transitions** (`PageTransition` in the storefront layout, CSS in `globals.css`):
+  links say which way they go with `transitionTypes`. `nav-forward` (card to product,
+  bag to checkout, next page) slides content 32px left; `nav-back` (breadcrumbs,
+  previous page) slides it right; untyped moves (header links, browser back) fade with
+  an 8px rise. Exits take 150ms, entrances 320ms after the exit. The header is anchored
+  (`view-transition-name: site-header`) and never moves.
+- **Same place, new content:** the catalog grid (`GridTransition`) crossfades on filter
+  and search changes and slides 16px with pagination; watches in both grids glide to
+  their new slot.
+- **Loading:** no route skeletons on the product page (they would break the morph).
+  Links show a 2px `LinkPending` line drawing across their bottom edge after 120ms, and
+  related watches stream in behind a skeleton that hands off with a short rise.
 - **Respect for reduced motion:** every animation collapses to `0s` under
-  `prefers-reduced-motion: reduce`, including the signature morph.
+  `prefers-reduced-motion: reduce`, including the signature morph; the pending line
+  shows as a static rule instead of drawing.
 
 ### Named Rules
 **The Purposeful Motion Rule.** Motion always marks a real state change or hand-off

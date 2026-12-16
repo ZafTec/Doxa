@@ -113,6 +113,7 @@ export function CartDrawer() {
             </p>
             <Link
               href="/checkout"
+              transitionTypes={["nav-forward"]}
               onClick={() => setOpen(false)}
               className={buttonVariants({ className: "w-full" })}
             >
@@ -163,6 +164,7 @@ function CartRow({
     >
       <Link
         href={`/watches/${line.itemId}`}
+        transitionTypes={["nav-forward"]}
         aria-label={`Open ${line.brand} ${line.description}`}
         className="block size-20 shrink-0"
       >
