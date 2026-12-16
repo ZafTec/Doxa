@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
+import { Field, FormAlert, focusFirstInvalid } from "@/app/components/ui/form-feedback";
 import { Input, Select, Textarea } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
 import { NewsletterSignup } from "@/app/components/newsletter-signup";
@@ -36,6 +37,10 @@ export function ContactPageView({
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [subject, setSubject] = useState(initialOrderNumber ? TOPICS[0] : "");
+  const formRef = useRef<HTMLFormElement>(null);
+  const clear = (key: keyof Errors) => {
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,7 +60,10 @@ export function ContactPageView({
     if (!values.subject) found.subject = "Choose what it's about";
     if (values.message.length < 10) found.message = "Write a little more so we can help";
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setPending(true);
     setError(null);
@@ -74,14 +82,7 @@ export function ContactPageView({
     }
   }
 
-  const label = (text: string, hint?: string) => (
-    <span className={eyebrowBaseClassName + " block text-muted-foreground"}>
-      {text}
-      {hint && <span className="ml-2 normal-case tracking-normal">{` ${hint}`}</span>}
-    </span>
-  );
-  const fieldError = (key: keyof Errors) =>
-    errors[key] ? <span className="block text-xs font-medium underline decoration-2 underline-offset-2">{errors[key]}</span> : null;
+  const labelClassName = eyebrowBaseClassName + " text-muted-foreground";
 
   return (
     <div className="mx-auto grid max-w-[1080px] gap-16 px-6 py-20 md:px-12 lg:grid-cols-[1fr_340px]">
@@ -108,29 +109,34 @@ export function ContactPageView({
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="max-w-[560px] space-y-6">
-            {error && (
-              <p role="alert" className="border border-border bg-muted px-4 py-3 text-sm">
-                {error}
-              </p>
-            )}
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="max-w-[560px] space-y-6">
+            <FormAlert message={error} />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             <div className="grid gap-6 sm:grid-cols-2">
-              <label className="block space-y-2">
-                {label("Name")}
-                <Input name="name" autoComplete="name" placeholder="Your name" maxLength={120} />
-                {fieldError("name")}
-              </label>
-              <label className="block space-y-2">
-                {label("Email")}
-                <Input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={320} />
-                {fieldError("email")}
-              </label>
+              <Field label="Name" labelClassName={labelClassName} error={errors.name}>
+                <Input name="name" autoComplete="name" placeholder="Your name" maxLength={120} onChange={() => clear("name")} />
+              </Field>
+              <Field label="Email" labelClassName={labelClassName} error={errors.email}>
+                <Input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  maxLength={320}
+                  onChange={() => clear("email")}
+                />
+              </Field>
             </div>
             <div className="grid gap-6 sm:grid-cols-2">
-              <label className="block space-y-2">
-                {label("What's it about?")}
-                <Select name="subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+              <Field label="What's it about?" labelClassName={labelClassName} error={errors.subject}>
+                <Select
+                  name="subject"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    clear("subject");
+                  }}
+                >
                   <option value="" disabled>
                     Choose a topic
                   </option>
@@ -140,10 +146,8 @@ export function ContactPageView({
                     </option>
                   ))}
                 </Select>
-                {fieldError("subject")}
-              </label>
-              <label className="block space-y-2">
-                {label("Order number", "(optional)")}
+              </Field>
+              <Field label="Order number" hint="(optional)" labelClassName={labelClassName}>
                 <Input
                   name="orderNumber"
                   defaultValue={initialOrderNumber}
@@ -151,13 +155,11 @@ export function ContactPageView({
                   maxLength={20}
                   autoCapitalize="characters"
                 />
-              </label>
+              </Field>
             </div>
-            <label className="block space-y-2">
-              {label("Message")}
-              <Textarea name="message" rows={6} className="min-h-36" maxLength={5000} />
-              {fieldError("message")}
-            </label>
+            <Field label="Message" labelClassName={labelClassName} error={errors.message}>
+              <Textarea name="message" rows={6} className="min-h-36" maxLength={5000} onChange={() => clear("message")} />
+            </Field>
             <label className="flex cursor-pointer items-start gap-3 text-sm">
               <input type="checkbox" name="newsletterOptIn" className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
               <span className="text-muted-foreground">{NEWSLETTER_CHECKBOX_CONSENT}</span>

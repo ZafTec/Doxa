@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/lib/store";
 import { useHasMounted } from "@/lib/util/use-has-mounted";
@@ -16,7 +16,8 @@ import {
   type Subcity,
 } from "@/lib/content/commerce";
 import { Button, buttonVariants } from "@/app/components/ui/button";
-import { Eyebrow, eyebrowClassName } from "@/app/components/ui/eyebrow";
+import { Eyebrow } from "@/app/components/ui/eyebrow";
+import { Field, FieldError, FormAlert, focusFirstInvalid } from "@/app/components/ui/form-feedback";
 import { Input, Select, Textarea } from "@/app/components/ui/input";
 import { ProductImage } from "@/app/components/product-image";
 import { NEWSLETTER_CHECKBOX_CONSENT } from "@/lib/content/newsletter";
@@ -36,6 +37,7 @@ export function CheckoutForm({
   deliveryArea: string;
 }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const mounted = useHasMounted();
   const rawLines = useCartStore((s) => s.lines);
   const setQuantity = useCartStore((s) => s.setQuantity);
@@ -102,7 +104,10 @@ export function CheckoutForm({
     setSubmitError(null);
     const found = validate();
     setErrors(found);
-    if (Object.keys(found).length > 0 || !form.subcity) return;
+    if (Object.keys(found).length > 0 || !form.subcity) {
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setPending(true);
     try {
@@ -168,45 +173,39 @@ export function CheckoutForm({
   }
 
   const blocked = !quote || !quote.ok;
-  const label = (text: string) => <span className={"block " + eyebrowClassName}>{text}</span>;
-  const fieldError = (key: keyof Errors) =>
-    errors[key] ? (
-      <span className="block text-xs font-medium underline decoration-2 underline-offset-2">{errors[key]}</span>
-    ) : null;
+  // Clear a field's error as soon as it's edited, so red only marks what's still wrong.
+  const edit = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    set(key, value);
+    if (key in errors) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1fr_400px]">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1fr_400px]">
       <div className="space-y-10">
         <section className="space-y-5">
           <Eyebrow as="h2">Contact</Eyebrow>
-          <label className="block space-y-2">
-            {label("Full name")}
-            <Input autoComplete="name" value={form.customerName} onChange={(e) => set("customerName", e.target.value)} />
-            {fieldError("customerName")}
-          </label>
-          <label className="block space-y-2">
-            {label("Phone (we call to confirm delivery)")}
+          <Field label="Full name" error={errors.customerName}>
+            <Input autoComplete="name" value={form.customerName} onChange={(e) => edit("customerName", e.target.value)} />
+          </Field>
+          <Field label="Phone (we call to confirm delivery)" error={errors.phone}>
             <Input
               type="tel"
               autoComplete="tel"
               inputMode="tel"
               placeholder="0911 234 567"
               value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
+              onChange={(e) => edit("phone", e.target.value)}
             />
-            {fieldError("phone")}
-          </label>
-          <label className="block space-y-2">
-            {label("Email (optional)")}
-            <Input type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
-            {fieldError("email")}
-          </label>
+          </Field>
+          <Field label="Email (optional)" error={errors.email}>
+            <Input type="email" autoComplete="email" value={form.email} onChange={(e) => edit("email", e.target.value)} />
+          </Field>
           {/* Marketing opt-in: never pre-ticked, and separate from the order itself. */}
           <label className="flex cursor-pointer items-start gap-3 text-sm">
             <input
               type="checkbox"
               checked={form.newsletterOptIn}
-              onChange={(e) => set("newsletterOptIn", e.target.checked)}
+              onChange={(e) => edit("newsletterOptIn", e.target.checked)}
               className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
             />
             <span className="text-muted-foreground">{NEWSLETTER_CHECKBOX_CONSENT}</span>
@@ -215,9 +214,8 @@ export function CheckoutForm({
 
         <section className="space-y-5">
           <Eyebrow as="h2">Delivery in {deliveryArea}</Eyebrow>
-          <label className="block space-y-2">
-            {label("Sub-city")}
-            <Select value={form.subcity} onChange={(e) => set("subcity", e.target.value as Subcity)}>
+          <Field label="Sub-city" error={errors.subcity}>
+            <Select value={form.subcity} onChange={(e) => edit("subcity", e.target.value as Subcity)}>
               <option value="" disabled>
                 Choose your sub-city
               </option>
@@ -227,22 +225,18 @@ export function CheckoutForm({
                 </option>
               ))}
             </Select>
-            {fieldError("subcity")}
-          </label>
-          <label className="block space-y-2">
-            {label("Address (woreda, area, landmark, house or office)")}
+          </Field>
+          <Field label="Address (woreda, area, landmark, house or office)" error={errors.addressLine}>
             <Textarea
               rows={3}
               autoComplete="street-address"
               value={form.addressLine}
-              onChange={(e) => set("addressLine", e.target.value)}
+              onChange={(e) => edit("addressLine", e.target.value)}
             />
-            {fieldError("addressLine")}
-          </label>
-          <label className="block space-y-2">
-            {label("Notes for the courier (optional)")}
+          </Field>
+          <Field label="Notes for the courier (optional)">
             <Textarea rows={2} value={form.notes} onChange={(e) => set("notes", e.target.value)} />
-          </label>
+          </Field>
           {/* Honeypot for bots; hidden from people and screen readers. */}
           <input
             type="text"
@@ -284,7 +278,7 @@ export function CheckoutForm({
 
       <aside className="space-y-6 self-start border border-border p-6 lg:sticky lg:top-24">
         <Eyebrow as="h2">Your order</Eyebrow>
-        {quoteError && <p className="text-sm underline decoration-2 underline-offset-2">{quoteError}</p>}
+        <FormAlert message={quoteError} />
         <ul className="divide-y divide-border">
           {lines.map((line) => {
             const q = quote?.lines.find((l) => l.variantId === line.variantId);
@@ -302,20 +296,19 @@ export function CheckoutForm({
                   <span className="text-xs text-muted-foreground">
                     {line.color} · {line.quantity} × {formatPrice(q?.unitPrice ?? line.unitPrice)}
                   </span>
-                  {q?.problem === "missing" && (
-                    <span className="block text-xs underline decoration-2 underline-offset-2">No longer available</span>
-                  )}
-                  {q?.problem === "out_of_stock" && (
-                    <span className="block text-xs underline decoration-2 underline-offset-2">Sold out</span>
-                  )}
+                  {q?.problem === "missing" && <FieldError className="mt-1" message="No longer available" />}
+                  {q?.problem === "out_of_stock" && <FieldError className="mt-1" message="Sold out" />}
                   {q?.problem === "not_enough_stock" && (
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(line.variantId, q.available)}
-                      className="block text-xs underline decoration-2 underline-offset-2"
-                    >
-                      Only {q.available} left. Change to {q.available}
-                    </button>
+                    <>
+                      <FieldError className="mt-1" message={`Only ${q.available} left`} />
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(line.variantId, q.available)}
+                        className="block text-xs underline underline-offset-2"
+                      >
+                        Change to {q.available}
+                      </button>
+                    </>
                   )}
                   {(q?.problem === "missing" || q?.problem === "out_of_stock") && (
                     <button
@@ -352,7 +345,7 @@ export function CheckoutForm({
           </div>
         </dl>
 
-        {submitError && <p className="text-sm underline decoration-2 underline-offset-2">{submitError}</p>}
+        <FormAlert message={submitError} />
 
         <Button type="submit" size="lg" className="w-full" disabled={pending || blocked}>
           {pending ? "Placing order…" : quote ? `Place order · ${formatPrice(quote.total)}` : "Checking prices…"}
