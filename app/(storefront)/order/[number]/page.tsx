@@ -5,7 +5,6 @@ import { cachedStoreSettings } from "@/lib/server/catalog";
 import { db } from "@/lib/server/db";
 import { findOrderByToken } from "@/lib/server/order/service";
 import {
-  ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -16,7 +15,7 @@ import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { buttonVariants } from "@/app/components/ui/button";
 import { ProductImage } from "@/app/components/product-image";
 import { OrderNumberHero } from "@/app/components/order-number";
-import { OrderTimeline, stepTimes } from "@/app/components/order-timeline";
+import { OrderProgress, OrderTimeline, stepTimes } from "@/app/components/order-timeline";
 import { formatDeliveryWindow, formatOrderTime } from "@/lib/util/order-number";
 
 export const metadata: Metadata = { title: "Your order", robots: noindex };
@@ -26,8 +25,6 @@ type Props = {
   params: Promise<{ number: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
-
-const PROGRESS = ORDER_STATUSES.filter((s) => s !== "CANCELLED");
 
 export default async function OrderPage({ params, searchParams }: Props) {
   const { number } = await params;
@@ -50,7 +47,6 @@ export default async function OrderPage({ params, searchParams }: Props) {
   }
 
   const settings = await cachedStoreSettings();
-  const step = PROGRESS.indexOf(order.status as (typeof PROGRESS)[number]);
   const awaitingTransfer =
     order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED";
 
@@ -92,24 +88,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       />
 
       {order.status !== "CANCELLED" && (
-        <ol className={(open ? "mb-6" : "mb-12") + " grid grid-cols-4 gap-2 text-center"}>
-          {PROGRESS.map((s, i) => (
-            <li
-              key={s}
-              className={
-                "border-t-2 pt-2 text-[11px] uppercase tracking-[0.08em] " +
-                (i <= step ? "border-accent text-foreground" : "border-border text-muted-foreground")
-              }
-            >
-              {ORDER_STATUS_LABELS[s]}
-              {i <= step && reached[s] && (
-                <span className="mt-1 block text-[11px] normal-case tracking-normal text-muted-foreground tabular-nums">
-                  {formatOrderTime(reached[s]!)}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <OrderProgress status={order.status} reached={reached} className={open ? "mb-6" : "mb-12"} />
       )}
 
       {open && (
