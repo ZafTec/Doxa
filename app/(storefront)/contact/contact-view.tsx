@@ -84,7 +84,7 @@ export function ContactPageView({
     errors[key] ? <span className="block text-xs font-medium underline decoration-2 underline-offset-2">{errors[key]}</span> : null;
 
   return (
-    <main className="mx-auto grid max-w-[1080px] gap-16 px-6 py-20 md:px-12 lg:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid max-w-[1080px] gap-16 px-6 py-20 md:px-12 lg:grid-cols-[1fr_340px]">
       <section>
         <Eyebrow className="mb-3">Contact</Eyebrow>
         <h1 className="mb-3 text-3xl font-semibold tracking-tight">Get in touch.</h1>
@@ -219,6 +219,6 @@ export function ContactPageView({
           <NewsletterSignup source="CONTACT_PAGE" compact />
         </div>
       </aside>
-    </main>
+    </div>
   );
 }

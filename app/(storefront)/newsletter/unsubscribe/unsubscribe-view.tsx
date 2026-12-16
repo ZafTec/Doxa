@@ -45,7 +45,7 @@ export function UnsubscribeView({ token }: { token: string | null }) {
   }
 
   return (
-    <main className="mx-auto flex max-w-[480px] flex-col px-6 py-24 md:py-32">
+    <div className="mx-auto flex max-w-[480px] flex-col px-6 py-24 md:py-32">
       <Eyebrow className="mb-4">Newsletter</Eyebrow>
       {state.kind === "done" ? (
         <div role="status">
@@ -87,6 +87,6 @@ export function UnsubscribeView({ token }: { token: string | null }) {
           </form>
         </>
       )}
-    </main>
+    </div>
   );
 }

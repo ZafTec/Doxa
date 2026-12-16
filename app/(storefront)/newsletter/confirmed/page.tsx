@@ -26,13 +26,13 @@ export default async function NewsletterConfirmedPage({ searchParams }: { search
   const [title, body] = copy[key];
   const ok = key === "confirmed" || key === "already";
   return (
-    <main className="mx-auto flex max-w-[480px] flex-col px-6 py-24 md:py-32">
+    <div className="mx-auto flex max-w-[480px] flex-col px-6 py-24 md:py-32">
       <Eyebrow className="mb-4">Newsletter</Eyebrow>
       <h1 className="mb-3 text-3xl font-semibold tracking-tight">{title}</h1>
       <p className="mb-8 text-sm leading-[1.55] text-muted-foreground">{body}</p>
       <Link href={ok ? "/" : "/newsletter"} className={buttonVariants({ size: "md" }) + " self-start"}>
         {ok ? "Browse watches" : "Sign up again"}
       </Link>
-    </main>
+    </div>
   );
 }
