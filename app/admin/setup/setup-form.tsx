@@ -30,7 +30,7 @@ export function SetupForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       <FormError message={error} />
       <FormField label="Setup token" error={errors.token?.message}>
         <input {...register("token")} type="password" autoComplete="off" className={inputClassName} />

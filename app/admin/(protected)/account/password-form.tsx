@@ -39,7 +39,7 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       <FormError message={error} />
       <FormNotice message={notice} />
       {hasPassword && (

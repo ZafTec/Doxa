@@ -7,6 +7,7 @@ import { storeClientApi } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
 import { inputClassNameCompact } from "@/app/components/ui/input";
 import { eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 /** Inline +1 / -1 and "set after a count" for one variant, with an optional note. */
 export function StockControl({ variantId, stock }: { variantId: string; stock: number }) {
@@ -43,6 +44,7 @@ export function StockControl({ variantId, stock }: { variantId: string; stock: n
         </button>
         <input
           aria-label="Stock count"
+          aria-invalid={(count.trim() !== "" && !(Number.isInteger(parsed) && parsed >= 0)) || Boolean(error) || undefined}
           inputMode="numeric"
           value={count}
           onChange={(e) => setCount(e.target.value)}
@@ -74,7 +76,7 @@ export function StockControl({ variantId, stock }: { variantId: string; stock: n
         onChange={(e) => setNote(e.target.value)}
         className={inputClassNameCompact + " w-[13.5rem]"}
       />
-      {error && <span className="text-xs underline decoration-2 underline-offset-2">{error}</span>}
+      <FieldError alert message={error} />
     </div>
   );
 }

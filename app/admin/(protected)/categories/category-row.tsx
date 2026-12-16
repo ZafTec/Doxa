@@ -8,6 +8,7 @@ import type { Category } from "@/lib/api/endpoints/types";
 import { Input } from "@/app/components/ui/input";
 import { eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { ConfirmButton } from "@/app/admin/components/confirm-button";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 export function CategoryRow({ category }: { category: Category }) {
   const router = useRouter();
@@ -54,7 +55,7 @@ export function CategoryRow({ category }: { category: Category }) {
         <span>{category.name}</span>
       )}
       <div className="flex items-center gap-4">
-        {error && <span className="text-xs underline decoration-2 underline-offset-2">{error}</span>}
+        <FieldError alert message={error} />
         {!editing && (
           <button type="button" onClick={() => setEditing(true)} className={action}>
             Rename

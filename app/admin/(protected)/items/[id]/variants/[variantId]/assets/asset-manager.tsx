@@ -14,6 +14,7 @@ import { IconButton } from "@/app/components/ui/icon-button";
 import { eyebrowClassName } from "@/app/components/ui/eyebrow";
 import { Card } from "@/app/components/ui/card";
 import { UrlImportForm } from "./url-import-form";
+import { FieldError, FormAlert } from "@/app/components/ui/form-feedback";
 
 const ACCEPT = ALLOWED_ASSET_IMAGE_TYPES.join(",");
 
@@ -165,9 +166,7 @@ export function AssetManager({
           </label>
         </div>
 
-        {deleteError && (
-          <p className="mb-3 border border-border bg-muted px-4 py-3 text-sm">{deleteError}</p>
-        )}
+        <FormAlert message={deleteError} className="mb-3" />
 
         <div
           onDragEnter={onDragEnter}
@@ -384,9 +383,13 @@ function UploadRow({
         />
 
         <div className="mt-2 flex items-center justify-between">
-          <p aria-live="polite" className="text-xs text-muted-foreground">
-            {label}
-          </p>
+          {item.status === "error" ? (
+            <FieldError alert message={label} />
+          ) : (
+            <p aria-live="polite" className="text-xs text-muted-foreground">
+              {label}
+            </p>
+          )}
           <RowActions>
             {canCancel && (
               <RowActionButton onClick={onCancel} icon={<X className="size-3" />} label="Cancel" />
@@ -425,10 +428,13 @@ function UrlImportRow({
         <ProgressBar percent={0} indeterminate={item.status === "importing"} />
 
         <div className="mt-2 flex items-center justify-between">
-          <p aria-live="polite" className="text-xs text-muted-foreground">
-            {item.status === "importing" && "Fetching and storing…"}
-            {item.status === "error" && (item.error ?? "Import failed")}
-          </p>
+          {item.status === "error" ? (
+            <FieldError alert message={item.error ?? "Import failed"} />
+          ) : (
+            <p aria-live="polite" className="text-xs text-muted-foreground">
+              {item.status === "importing" && "Fetching and storing…"}
+            </p>
+          )}
           {item.status === "error" && (
             <RowActions>
               <RowActionButton onClick={onRetry} icon={<RotateCcw className="size-3" />} label="Retry" />

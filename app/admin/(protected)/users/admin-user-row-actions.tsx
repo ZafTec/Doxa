@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { adminUsersClientApi } from "@/lib/api/endpoints/admin-users-client";
 import { ApiError } from "@/lib/api/errors";
 import type { AdminRole, AdminUser } from "@/lib/api/endpoints/types";
-import { Select } from "@/app/components/ui/input";
+import { Select, inputClassNameCompact } from "@/app/components/ui/input";
 import { eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 export function AdminUserRowActions({
   admin,
@@ -76,10 +77,8 @@ export function AdminUserRowActions({
 
   if (settingPassword) {
     return (
-      <form onSubmit={handleSetPassword} className="flex items-center justify-end gap-3">
-        {error && (
-          <span className="text-xs text-foreground underline decoration-2 underline-offset-2">{error}</span>
-        )}
+      <form onSubmit={handleSetPassword} noValidate className="flex items-center justify-end gap-3">
+        <FieldError alert message={error} />
         <input
           type="password"
           autoComplete="new-password"
@@ -87,7 +86,8 @@ export function AdminUserRowActions({
           onChange={(e) => setPassword(e.target.value)}
           placeholder="New password"
           aria-label={`New password for ${admin.email}`}
-          className="w-40 border border-border bg-background px-2 py-1 text-xs outline-none focus:border-accent"
+          aria-invalid={error ? true : undefined}
+          className={inputClassNameCompact + " w-40"}
         />
         <button type="submit" disabled={pending} className={eyebrowBaseClassName + " text-foreground disabled:opacity-40"}>
           Save
@@ -105,11 +105,7 @@ export function AdminUserRowActions({
 
   return (
     <div className="flex items-center justify-end gap-3">
-      {error && (
-        <span className="text-xs text-foreground underline decoration-2 underline-offset-2">
-          {error}
-        </span>
-      )}
+      <FieldError alert message={error} />
       <Select
         compact
         value={admin.role}
