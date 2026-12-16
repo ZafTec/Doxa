@@ -15,6 +15,8 @@ export function normalizeOrderNumber(input: string): string | null {
 }
 
 const ADDIS = "Africa/Addis_Ababa";
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "16 Dec 2026, 13:57" in Addis Ababa time, the store's clock. */
 export function formatOrderTime(iso: string): string {
@@ -27,13 +29,13 @@ export function formatOrderTime(iso: string): string {
  */
 export function formatDeliveryWindow(start: string | null, end: string | null): string | null {
   if (!start) return null;
-  const fmt = (iso: string, withMonth: boolean) =>
-    new Date(iso).toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      ...(withMonth ? { month: "short" } : {}),
-      timeZone: "UTC",
-    });
+  // Built from parts, not toLocaleDateString: ICU versions differ on commas
+  // ("Fri, 18 Dec" vs "Fri 18 Dec") and this text goes into SMS.
+  const fmt = (iso: string, withMonth: boolean) => {
+    const d = new Date(iso);
+    const day = `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()}`;
+    return withMonth ? `${day} ${MONTHS[d.getUTCMonth()]}` : day;
+  };
   if (!end || end === start) return fmt(start, true);
   const sameMonth = start.slice(0, 7) === end.slice(0, 7);
   return `${fmt(start, !sameMonth)} – ${fmt(end, true)}`;
