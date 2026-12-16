@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useUiStore } from "@/lib/store";
 import { IconButton } from "./ui/icon-button";
 import { Eyebrow } from "./ui/eyebrow";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 // Matches the cart drawer's spring - the two slide-out panels should feel identical.
 const drawerSpring = { type: "spring", duration: 0.35, bounce: 0.15 } as const;
@@ -53,7 +54,7 @@ export function SiteSidebar() {
         className="fixed inset-y-0 left-0 z-50 w-72 border-r border-border bg-background p-6"
       >
         <div className="mb-8 flex items-center justify-between">
-          <span className="text-xl font-bold tracking-[0.2em]">DOXA</span>
+          <DoxaLogo size="sm" />
           <IconButton size="sm" onClick={() => setOpen(false)} aria-label="Close menu">
             <X className="size-5" />
           </IconButton>

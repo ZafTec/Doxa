@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Eyebrow, eyebrowBaseClassName } from "./ui/eyebrow";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 const columns: Array<{ label: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -68,7 +69,7 @@ export function SiteFooter() {
             </div>
           ))}
           <div className="col-span-2 flex items-start md:col-span-1 md:justify-end">
-            <span className="text-3xl font-bold tracking-[0.25em]">DOXA</span>
+            <DoxaLogo size="lg" />
           </div>
         </div>
 

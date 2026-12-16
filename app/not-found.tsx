@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PlaceholderPage } from "@/app/components/ui/placeholder-page";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 /**
  * Root fallback for any URL that matches no route at all - Next.js always
@@ -11,8 +12,8 @@ export default function NotFound() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="flex h-16 items-center border-b border-border px-6 md:px-12">
-        <Link href="/" className="text-xl font-bold tracking-[0.2em] text-foreground">
-          DOXA
+        <Link href="/" aria-label="Doxa home" className="text-foreground">
+          <DoxaLogo size="sm" />
         </Link>
       </header>
       <PlaceholderPage
