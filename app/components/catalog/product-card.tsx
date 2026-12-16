@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/util/money";
 import { stockLevel, totalStock } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
+import { LinkPending } from "../ui/link-pending";
 
 export function ProductCard({
   item,
@@ -24,7 +25,7 @@ export function ProductCard({
   const level = variants.length > 0 ? stockLevel(totalStock(variants), lowStockThreshold) : "in_stock";
 
   return (
-    <Link href={`/watches/${item.id}`} className="group block">
+    <Link href={`/watches/${item.id}`} transitionTypes={["nav-forward"]} className="group block">
       <div className="relative">
         <ViewTransition name={`item-image-${item.id}`} share="morph">
           <ProductImage
@@ -48,6 +49,7 @@ export function ProductCard({
             {level === "sold_out" ? "Sold out" : "Only a few left"}
           </span>
         )}
+        <LinkPending />
       </div>
 
       <div className="mt-3 flex items-start justify-between">

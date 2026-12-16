@@ -13,7 +13,7 @@ export function InfoPage({
   sections: Array<{ heading: string; body: React.ReactNode }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-[720px] px-6 py-20 md:px-12">
+    <div className="mx-auto w-full max-w-[720px] px-6 py-20 md:px-12">
       <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
       <h1 className="mb-4 text-3xl font-semibold tracking-tight">{title}</h1>
       {intro && <p className="mb-12 text-sm leading-[1.55] text-muted-foreground">{intro}</p>}
@@ -25,6 +25,6 @@ export function InfoPage({
           </section>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

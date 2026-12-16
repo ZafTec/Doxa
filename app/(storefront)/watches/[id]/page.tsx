@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ApiError, itemsApi } from "@/lib/api";
 import { Breadcrumbs } from "@/app/components/pdp/breadcrumbs";
 import { ProductDetails } from "@/app/components/pdp/product-details";
-import { Related } from "@/app/components/pdp/related";
+import { Related, RelatedSkeleton } from "@/app/components/pdp/related";
+import { Suspense, ViewTransition } from "react";
 import { siteConfig } from "@/lib/seo/config";
 import { noindex, pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd, type Crumb } from "@/lib/seo/json-ld";
@@ -76,17 +77,8 @@ export default async function ProductPage({ params }: { params: Params }) {
     ? [deliverySummary(settings), paymentSummary(settings)].filter(Boolean)
     : [];
 
-  const related = await itemsApi
-    .list({
-      brand: [details.brand],
-      pageNumber: 0,
-      pageSize: 5,
-    })
-    .then((res) => res.data.filter((i) => i.id !== id).slice(0, 4))
-    .catch(() => []);
-
   return (
-    <main className="mx-auto max-w-[1440px] px-6 pt-12 pb-24 md:px-12 lg:px-20">
+    <div className="mx-auto w-full max-w-[1440px] px-6 pt-12 pb-24 md:px-12 lg:px-20">
       <JsonLd data={[productJsonLd(details, path), breadcrumbJsonLd(crumbs, path)]} />
 
       <Breadcrumbs crumbs={crumbs} />
@@ -97,7 +89,27 @@ export default async function ProductPage({ params }: { params: Params }) {
         lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD}
       />
 
-      <Related items={related} />
-    </main>
+      {/* Streams in after the product, so the page (and the image morph)
+          never waits on it; the row slides up when it lands. */}
+      <Suspense
+        fallback={
+          <ViewTransition exit="reveal-out">
+            <RelatedSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="reveal-in" default="none">
+          <RelatedWatches brand={details.brand} excludeId={id} />
+        </ViewTransition>
+      </Suspense>
+    </div>
   );
+}
+
+async function RelatedWatches({ brand, excludeId }: { brand: string; excludeId: string }) {
+  const related = await itemsApi
+    .list({ brand: [brand], pageNumber: 0, pageSize: 5 })
+    .then((res) => res.data.filter((i) => i.id !== excludeId).slice(0, 4))
+    .catch(() => []);
+  return <Related items={related} />;
 }

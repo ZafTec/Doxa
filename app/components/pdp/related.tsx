@@ -6,6 +6,25 @@ import { formatPrice } from "@/lib/util/money";
 import { totalStock } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
+import { LinkPending } from "../ui/link-pending";
+
+/** Placeholder while related watches stream in; same footprint as the real row. */
+export function RelatedSkeleton() {
+  return (
+    <section className="mt-32" aria-hidden>
+      <div className="mb-10 h-8 w-56 bg-muted" />
+      <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i}>
+            <div className="mb-4 aspect-square bg-muted" />
+            <div className="h-3 w-20 bg-muted" />
+            <div className="mt-2 h-4 w-32 bg-muted" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function Related({ items }: { items: ItemListItem[] }) {
   if (items.length === 0) return null;
@@ -18,16 +37,21 @@ export function Related({ items }: { items: ItemListItem[] }) {
           const price = minPrice(item);
           const heroAsset = item.itemVariants[0]?.assets[0]?.url;
           return (
-            <Link key={item.id} href={`/watches/${item.id}`} className="group block">
+            <Link key={item.id} href={`/watches/${item.id}`} transitionTypes={["nav-forward"]} className="group block">
               <div className="mb-4 overflow-hidden">
                 <ViewTransition name={`item-image-${item.id}`} share="morph">
                   <ProductImage
                     brand={item.brand}
                     src={heroAsset}
                     placeholderKey={item.id}
+                    alt={`${item.brand} ${itemTitle(item)}`}
+                    sizes="(max-width: 1024px) 50vw, 25vw"
                     className="transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 </ViewTransition>
+              </div>
+              <div className="relative -mt-4 mb-4">
+                <LinkPending />
               </div>
               <Eyebrow>{item.brand}</Eyebrow>
               <div className="mt-1 flex items-baseline justify-between gap-2">

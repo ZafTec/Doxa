@@ -57,14 +57,28 @@ body {
 }
 
 /*
- * Product image morph (catalog/related card -> PDP gallery), wired via
- * React's <ViewTransition name="item-image-..." share="morph"> in
- * ProductCard, Related and Gallery. A brief blur mid-flight hides
- * pixel-interpolation artifacts as the two differently-sized crops
- * resize into each other - keep this short, it's a hand-off, not a show.
+ * View transitions. One vocabulary, every animation tied to a real change
+ * (DESIGN.md "Motion"). Exits are quick (150ms) so the old view gets out of
+ * the way; entrances are gentler (320ms, the same as the morph) and start
+ * as the exit ends. Positional moves stay small: 32px for pages, 16px for
+ * the grid.
+ */
+:root {
+  --vt-exit: 150ms;
+  --vt-enter: 320ms;
+  --vt-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Product image morph (catalog/related card -> PDP gallery, and gallery
+ * image swaps), wired via React's <ViewTransition name="item-image-..."
+ * share="morph"> in ProductCard, Related and Gallery. A brief blur
+ * mid-flight hides pixel-interpolation artifacts as the two differently
+ * sized crops resize into each other - a hand-off, not a show.
  */
 ::view-transition-group(.morph) {
-  animation-duration: 320ms;
+  animation-duration: var(--vt-enter);
+  animation-timing-function: var(--vt-ease);
 }
 ::view-transition-image-pair(.morph) {
   animation-name: doxa-morph-blur;
@@ -75,11 +89,160 @@ body {
   }
 }
 
+/* The header is the fixed reference point: it never moves or fades. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Whatever isn't named (footer, chrome) swaps in one quick fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--vt-exit);
+}
+
+/* Pages: deeper in slides left, back up slides right, sideways just fades. */
+::view-transition-old(.nav-forward) {
+  --vt-offset: -32px;
+  animation:
+    var(--vt-exit) ease-in both doxa-fade reverse,
+    var(--vt-enter) var(--vt-ease) both doxa-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset: 32px;
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both doxa-fade,
+    var(--vt-enter) var(--vt-ease) both doxa-slide;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset: 32px;
+  animation:
+    var(--vt-exit) ease-in both doxa-fade reverse,
+    var(--vt-enter) var(--vt-ease) both doxa-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset: -32px;
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both doxa-fade,
+    var(--vt-enter) var(--vt-ease) both doxa-slide;
+}
+::view-transition-old(.page-fade) {
+  animation: var(--vt-exit) ease-in both doxa-fade reverse;
+}
+::view-transition-new(.page-fade) {
+  --vt-rise: 8px;
+  animation:
+    var(--vt-enter) ease-out calc(var(--vt-exit) / 2) both doxa-fade,
+    var(--vt-enter) var(--vt-ease) calc(var(--vt-exit) / 2) both doxa-rise;
+}
+
+/* Catalog grid: filters crossfade in place, pagination follows its arrow. */
+::view-transition-old(.grid-swap) {
+  animation: var(--vt-exit) ease-in both doxa-fade reverse;
+}
+::view-transition-new(.grid-swap) {
+  animation: var(--vt-enter) ease-out var(--vt-exit) both doxa-fade;
+}
+::view-transition-old(.grid-forward),
+::view-transition-old(.grid-back) {
+  animation:
+    var(--vt-exit) ease-in both doxa-fade reverse,
+    var(--vt-enter) var(--vt-ease) both doxa-slide reverse;
+}
+::view-transition-old(.grid-forward),
+::view-transition-new(.grid-back) {
+  --vt-offset: -16px;
+}
+::view-transition-old(.grid-back),
+::view-transition-new(.grid-forward) {
+  --vt-offset: 16px;
+}
+::view-transition-new(.grid-forward),
+::view-transition-new(.grid-back) {
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both doxa-fade,
+    var(--vt-enter) var(--vt-ease) both doxa-slide;
+}
+
+/* Streamed content: the placeholder sinks away, the real row rises in. */
+::view-transition-old(.reveal-out) {
+  --vt-rise: -8px;
+  animation:
+    var(--vt-exit) ease-in both doxa-fade reverse,
+    var(--vt-exit) ease-in both doxa-rise reverse;
+}
+::view-transition-new(.reveal-in) {
+  --vt-rise: 12px;
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both doxa-fade,
+    var(--vt-enter) var(--vt-ease) both doxa-rise;
+}
+
+@keyframes doxa-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes doxa-slide {
+  from {
+    translate: var(--vt-offset, 0) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes doxa-rise {
+  from {
+    translate: 0 var(--vt-rise, 8px);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/*
+ * Link pending line (LinkPending): draws left to right while the next page
+ * loads. Hidden for the first 120ms so prefetched pages never flash it.
+ */
+.link-pending {
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+.link-pending[data-pending] {
+  opacity: 1;
+  animation: doxa-pending 1.2s var(--vt-ease) 120ms both;
+}
+@keyframes doxa-pending {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
-  ::view-transition-group(*) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+  /* Still say "loading", just without the movement. */
+  .link-pending[data-pending] {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.4;
   }
 }

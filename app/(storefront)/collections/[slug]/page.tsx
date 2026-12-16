@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { itemsApi } from "@/lib/api";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { CatalogGrid } from "@/app/components/catalog/catalog-grid";
+import { GridTransition } from "@/app/components/catalog/grid-transition";
 import { Pagination } from "@/app/components/catalog/pagination";
 import { Breadcrumbs } from "@/app/components/pdp/breadcrumbs";
 import { JsonLd } from "@/app/components/json-ld";
@@ -88,7 +89,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           {totalCount} {totalCount === 1 ? "watch" : "watches"}
         </Eyebrow>
       </div>
-      <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+      <GridTransition viewKey={String(currentPage)}>
+        <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+      </GridTransition>
       <div className="pt-16">
         <Pagination
           currentPage={currentPage}

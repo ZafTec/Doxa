@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import type { ItemDetails } from "@/lib/api";
 import { Gallery } from "./gallery";
 import { PurchasePanel } from "./purchase-panel";
@@ -39,7 +39,7 @@ export function ProductDetails({
           description={details.description}
           variants={details.variants}
           selectedVariantId={selectedVariant?.id}
-          onVariantSelect={setSelectedVariantId}
+          onVariantSelect={(id) => startTransition(() => setSelectedVariantId(id))}
           purchaseNotes={purchaseNotes}
           isDemo={details.isDemo}
           lowStockThreshold={lowStockThreshold}

@@ -117,7 +117,7 @@ export function CheckoutForm({
       const href = `/order/${order.number}?t=${encodeURIComponent(order.accessToken)}`;
       setPlacedHref(href);
       clearCart();
-      router.push(href);
+      router.push(href, { transitionTypes: ["nav-forward"] });
     } catch (err) {
       setSubmitError(ApiError.fromUnknown(err).message);
       // Prices or stock may have moved; refresh the summary.
