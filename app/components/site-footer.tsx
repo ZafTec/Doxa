@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Eyebrow, eyebrowBaseClassName } from "./ui/eyebrow";
 import { DoxaLogo } from "@/app/components/ui/doxa-logo";
+import { NewsletterSignup } from "@/app/components/newsletter-signup";
 
 const columns: Array<{ label: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -45,6 +46,18 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-muted/40 px-6 py-16 md:px-12 lg:px-20">
       <div className="mx-auto max-w-[1440px]">
+        <section
+          aria-labelledby="footer-newsletter"
+          className="mb-16 grid gap-6 border-b border-border pb-16 md:grid-cols-[1fr_minmax(0,440px)] md:items-start md:gap-12"
+        >
+          <div>
+            <h2 id="footer-newsletter" className="mb-2 text-xl font-semibold tracking-tight">
+              New watches, first.
+            </h2>
+            <p className="text-sm text-muted-foreground">Restocks and new arrivals by email, about twice a month.</p>
+          </div>
+          <NewsletterSignup source="FOOTER" compact />
+        </section>
         <div className="mb-16 grid grid-cols-2 gap-12 md:grid-cols-5">
           {columns.map((col) => (
             <div key={col.label}>

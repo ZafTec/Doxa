@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "@/app/components/ui/button";
 import { Eyebrow, eyebrowClassName } from "@/app/components/ui/eyebrow";
 import { Input, Select, Textarea } from "@/app/components/ui/input";
 import { ProductImage } from "@/app/components/product-image";
+import { NEWSLETTER_CHECKBOX_CONSENT } from "@/lib/content/newsletter";
 
 const PAYMENT_HELP: Record<PaymentMethod, string> = {
   CASH_ON_DELIVERY: "Pay the courier in cash when your watch arrives.",
@@ -55,6 +56,7 @@ export function CheckoutForm({
     addressLine: "",
     notes: "",
     paymentMethod: (paymentMethods[0] ?? "CASH_ON_DELIVERY") as PaymentMethod,
+    newsletterOptIn: false,
     website: "",
   });
 
@@ -89,6 +91,7 @@ export function CheckoutForm({
     if (form.customerName.trim().length < 2) next.customerName = "Enter your name";
     if (!normalizeEthiopianPhone(form.phone)) next.phone = "Enter an Ethiopian mobile number, like 0911 234 567";
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = "Check the email address";
+    if (form.newsletterOptIn && !form.email.trim()) next.email = "Add your email to get the newsletter";
     if (!form.subcity) next.subcity = "Choose your sub-city";
     if (form.addressLine.trim().length < 3) next.addressLine = "Tell us where to deliver";
     return next;
@@ -112,6 +115,7 @@ export function CheckoutForm({
         addressLine: form.addressLine,
         notes: form.notes || undefined,
         paymentMethod: form.paymentMethod,
+        newsletterOptIn: form.newsletterOptIn,
         website: form.website || undefined,
       });
       const href = `/order/${order.number}?t=${encodeURIComponent(order.accessToken)}`;
@@ -196,6 +200,16 @@ export function CheckoutForm({
             {label("Email (optional)")}
             <Input type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
             {fieldError("email")}
+          </label>
+          {/* Marketing opt-in: never pre-ticked, and separate from the order itself. */}
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={form.newsletterOptIn}
+              onChange={(e) => set("newsletterOptIn", e.target.checked)}
+              className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
+            />
+            <span className="text-muted-foreground">{NEWSLETTER_CHECKBOX_CONSENT}</span>
           </label>
         </section>
 
