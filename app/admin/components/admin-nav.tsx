@@ -11,13 +11,14 @@ const links: Array<{ label: string; href: string; requires?: AdminRole }> = [
   { label: "Inventory", href: "/admin/inventory" },
   { label: "Categories", href: "/admin/categories" },
   { label: "Messages", href: "/admin/messages" },
+  { label: "Subscribers", href: "/admin/subscribers" },
   { label: "Store settings", href: "/admin/settings", requires: "SUPER_ADMIN" },
   { label: "Policies", href: "/admin/policies", requires: "SUPER_ADMIN" },
   { label: "Admin Users", href: "/admin/users", requires: "SUPER_ADMIN" },
   { label: "Your account", href: "/admin/account" },
 ];
 
-export function AdminNav({ role }: { role: AdminRole }) {
+export function AdminNav({ role, unreadMessages = 0 }: { role: AdminRole; unreadMessages?: number }) {
   const pathname = usePathname();
 
   return (
@@ -39,6 +40,12 @@ export function AdminNav({ role }: { role: AdminRole }) {
               }
             >
               {link.label}
+              {link.href === "/admin/messages" && unreadMessages > 0 && (
+                <span className="ml-2 inline-flex min-w-5 items-center justify-center bg-foreground px-1.5 text-[11px] font-medium tabular-nums text-background">
+                  {unreadMessages}
+                  <span className="sr-only"> new</span>
+                </span>
+              )}
             </Link>
           );
         })}

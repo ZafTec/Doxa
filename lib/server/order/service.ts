@@ -105,6 +105,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderDto): 
             subcity: input.subcity,
             addressLine: input.addressLine,
             notes: input.notes ?? null,
+            marketingOptIn: input.newsletterOptIn,
             subtotal: quote.subtotal,
             deliveryFee: quote.deliveryFee,
             total: quote.total,
@@ -341,37 +342,3 @@ export async function updateOrder(
   return getAdminOrder(prisma, id);
 }
 
-export type OrderStats = {
-  pending: number;
-  inProgress: number;
-  deliveredRevenue: number;
-  lowStock: Array<{ variantId: string; itemId: string; brand: string; name: string; color: string; stock: number }>;
-};
-
-export async function getOrderStats(prisma: PrismaClient): Promise<OrderStats> {
-  const { lowStockThreshold } = await getStoreSettings(prisma);
-  const [pending, inProgress, revenue, lowStock] = await Promise.all([
-    prisma.order.count({ where: { status: "PENDING" } }),
-    prisma.order.count({ where: { status: { in: ["CONFIRMED", "OUT_FOR_DELIVERY"] } } }),
-    prisma.order.aggregate({ where: { status: "DELIVERED" }, _sum: { total: true } }),
-    prisma.itemVariant.findMany({
-      where: { stockQuantity: { lte: lowStockThreshold } },
-      orderBy: { stockQuantity: "asc" },
-      take: 10,
-      select: { id: true, itemId: true, name: true, color: true, stockQuantity: true, item: { select: { brand: true } } },
-    }),
-  ]);
-  return {
-    pending,
-    inProgress,
-    deliveredRevenue: revenue._sum.total ?? 0,
-    lowStock: lowStock.map((v) => ({
-      variantId: v.id,
-      itemId: v.itemId,
-      brand: v.item.brand,
-      name: v.name,
-      color: v.color,
-      stock: v.stockQuantity,
-    })),
-  };
-}

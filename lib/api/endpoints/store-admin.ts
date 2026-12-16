@@ -1,10 +1,14 @@
 import "server-only";
 import { requireEditor, requireSuperAdmin } from "@/lib/server/auth/session";
 import { db } from "@/lib/server/db";
-import { getAdminOrder, getOrderStats, listOrders } from "@/lib/server/order/service";
+import { getAdminOrder, listOrders } from "@/lib/server/order/service";
 import type { ListOrdersQuery } from "@/lib/server/order/schema";
 import { getStoreSettingsForAdmin } from "@/lib/server/settings/service";
-import { listInbox } from "@/lib/server/inbox/service";
+import { getMessage, listMessages, unreadMessageCount, type ListMessagesQuery } from "@/lib/server/inbox/service";
+import { listSubscribers } from "@/lib/server/newsletter/service";
+import type { ListSubscribersQuery } from "@/lib/server/newsletter/schema";
+import { getDashboard } from "@/lib/server/dashboard/service";
+import type { DashboardRange } from "@/lib/server/dashboard/range";
 import { listInventory, listStockMovements } from "@/lib/server/inventory/service";
 import type { ListInventoryQuery } from "@/lib/server/inventory/schema";
 import { getPolicy, listPolicies } from "@/lib/server/policy/service";
@@ -21,17 +25,29 @@ export const storeAdminApi = {
     await requireEditor();
     return getAdminOrder(db(), id);
   },
-  stats: async () => {
-    await requireEditor();
-    return getOrderStats(db());
-  },
   settings: async () => {
     await requireSuperAdmin();
     return getStoreSettingsForAdmin(db());
   },
-  inbox: async () => {
+  messages: async (query: ListMessagesQuery) => {
     await requireEditor();
-    return listInbox(db());
+    return listMessages(db(), query);
+  },
+  unreadMessages: async () => {
+    await requireEditor();
+    return unreadMessageCount(db());
+  },
+  message: async (id: string) => {
+    await requireEditor();
+    return getMessage(db(), id);
+  },
+  subscribers: async (query: ListSubscribersQuery) => {
+    await requireEditor();
+    return listSubscribers(db(), query);
+  },
+  dashboard: async (range: DashboardRange) => {
+    await requireEditor();
+    return getDashboard(db(), range);
   },
   inventory: async (query: ListInventoryQuery) => {
     await requireEditor();

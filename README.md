@@ -101,6 +101,13 @@ no auth; the rest need an admin session (`EDITOR` or `SUPER_ADMIN`, or
 | GET    | `/api/auth/google/callback`        | Google redirect |
 | GET    | `/api/auth/me`                     | admin         |
 | POST   | `/api/auth/logout`                 | admin         |
+| POST   | `/api/contact`                     | public, rate limited |
+| POST   | `/api/newsletter`                  | public, rate limited |
+| GET    | `/api/newsletter/confirm?token=`   | double opt-in link |
+| POST   | `/api/newsletter/unsubscribe`      | public (`?token=` one-click, or `{ email }`) |
+| PATCH  | `/api/admin/message/:id`           | admin (status) |
+| GET    | `/api/admin/subscribers/export`    | super admin (CSV) |
+| DELETE | `/api/admin/subscribers/:id`       | super admin   |
 
 Server components don't call this API over HTTP; they read through
 `lib/api/endpoints/*`, which goes straight to the database with Next's data
@@ -181,6 +188,12 @@ relying on them.
 
 No domain is hard-coded. See [docs/custom-domain.md](docs/custom-domain.md)
 for attaching one in Vercel, DNS and Google sign-in.
+
+## Email and newsletter
+
+Nothing is emailed until a provider is set (`RESEND_API_KEY` and `MAIL_FROM`). Until
+then the newsletter is single opt-in and contact messages wait in Admin > Messages.
+See [docs/email.md](docs/email.md).
 
 ## Demo data
 

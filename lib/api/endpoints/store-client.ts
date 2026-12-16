@@ -11,6 +11,9 @@ import type { AdjustStockDto } from "@/lib/server/inventory/schema";
 import type { StockMovementDto } from "@/lib/server/inventory/service";
 import type { PolicyDto } from "@/lib/server/policy/service";
 import type { UpdatePolicyDto } from "@/lib/server/policy/schema";
+import type { MessageStatus } from "@/lib/content/messages";
+
+export type NewsletterOutcome = "confirm_email" | "subscribed";
 
 export type PlaceOrderPayload = {
   lines: OrderLineInput[];
@@ -21,6 +24,7 @@ export type PlaceOrderPayload = {
   addressLine: string;
   notes?: string;
   paymentMethod: PaymentMethod;
+  newsletterOptIn?: boolean;
   website?: string;
 };
 
@@ -43,10 +47,23 @@ export const storeClientApi = {
 
   removeDemo: () => api.delete<{ items: number }>("/demo"),
 
-  contact: (payload: { name: string; email: string; subject: string; message: string; website?: string }) =>
-    api.post<{ ok: true }>("/contact", payload),
+  contact: (payload: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    orderNumber?: string;
+    newsletterOptIn?: boolean;
+    website?: string;
+  }) => api.post<{ ok: true; newsletter: NewsletterOutcome | null }>("/contact", payload),
 
-  subscribe: (payload: { email: string; website?: string }) => api.post<{ ok: true }>("/newsletter", payload),
+  subscribe: (payload: { email: string; source: "FOOTER" | "NEWSLETTER_PAGE" | "CONTACT_PAGE"; website?: string }) =>
+    api.post<{ ok: true; outcome: NewsletterOutcome }>("/newsletter", payload),
+
+  unsubscribe: (payload: { token: string } | { email: string; website?: string }) =>
+    api.post<{ ok: true; email: string | null }>("/newsletter/unsubscribe", payload),
+
+  removeSubscriber: (id: string) => api.delete<{ ok: true }>(`/admin/subscribers/${id}`),
 
   adjustStock: (variantId: string, payload: AdjustStockDto) =>
     api.patch<{ variantId: string; itemId: string; stock: number }>(`/admin/inventory/${variantId}`, payload),
@@ -58,6 +75,6 @@ export const storeClientApi = {
 
   resetPolicy: (slug: string) => api.delete<PolicyDto>(`/admin/policy/${slug.toLowerCase()}`),
 
-  setMessageHandled: (id: string, handled: boolean) =>
-    api.patch<{ ok: true }>(`/admin/message/${id}`, { handled }),
+  setMessageStatus: (id: string, status: MessageStatus) =>
+    api.patch<{ ok: true }>(`/admin/message/${id}`, { status }),
 };

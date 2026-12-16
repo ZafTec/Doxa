@@ -144,13 +144,13 @@ We don't sell your information, and we don't use it for advertising.
 ## Who sees it
 - our staff, to handle your order
 - the courier, who gets your name, phone and address for delivery
-- the services that run the site (hosting, database and image storage), only to provide that service to us
+- the services that run the site (hosting, database, image storage and, when we use one, the service that sends our emails), only to provide that service to us
 
 ## How long we keep it
 Order records are kept as long as Ethiopian law requires for sales and tax records. Messages and newsletter sign-ups are kept until you ask us to remove them.
 
 ## Your choices
-You can ask us to see, correct or delete your information, or to stop the newsletter, at {{contact}}. Some order records can't be deleted while the law requires us to keep them.
+Every newsletter email has an unsubscribe link, or you can [unsubscribe here](/newsletter/unsubscribe). You can ask us to see, correct or delete your information at {{contact}}. Some order records can't be deleted while the law requires us to keep them.
 
 ## Security
 Your data is sent over HTTPS, and only signed-in staff can see orders.

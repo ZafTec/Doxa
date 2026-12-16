@@ -34,7 +34,8 @@ export const phoneSchema = z
     return phone;
   });
 
-export const createOrderSchema = z.object({
+export const createOrderSchema = z
+  .object({
   lines: orderLinesSchema,
   customerName: z.string().trim().min(2, "Enter your name").max(120),
   phone: phoneSchema,
@@ -56,9 +57,15 @@ export const createOrderSchema = z.object({
     .optional()
     .transform((v) => (v ? v : undefined)),
   paymentMethod: z.enum(PAYMENT_METHODS),
+  /** The unticked "email me new arrivals" box. Needs an email. */
+  newsletterOptIn: z.boolean().optional().default(false),
   /** Honeypot: real shoppers never see or fill this field. */
   website: z.string().max(0).optional(),
-});
+  })
+  .refine((v) => !v.newsletterOptIn || v.email, {
+    message: "Add your email to get the newsletter",
+    path: ["email"],
+  });
 
 export const listOrdersQuerySchema = z.object({
   status: z.enum(ORDER_STATUSES).optional(),
