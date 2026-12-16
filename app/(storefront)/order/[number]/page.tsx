@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { noindex } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { db } from "@/lib/server/db";
@@ -15,7 +16,7 @@ import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { buttonVariants } from "@/app/components/ui/button";
 import { ProductImage } from "@/app/components/product-image";
 
-export const metadata: Metadata = { title: "Your order", robots: { index: false } };
+export const metadata: Metadata = { title: "Your order", robots: noindex };
 export const dynamic = "force-dynamic";
 
 type Props = {

@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { TrackOrderForm } from "./track-order-form";
 
-export const metadata: Metadata = { title: "Track an order" };
+export const metadata: Metadata = pageMetadata({
+  title: "Track an order",
+  description: "Check the status of a Doxa order with your order number and phone number.",
+  path: "/track-order",
+  noindex: true,
+});
 
 export default function TrackOrderPage() {
   return (

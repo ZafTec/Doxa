@@ -49,6 +49,12 @@ export const siteConfig = {
     "watches Addis Ababa",
   ],
   ogImagePath: "/opengraph-image",
+  locale: "en_US",
+  /** Shown in Organization structured data and the manifest. */
+  logoPath: "/icons/icon-512.png",
+  /** Where the shop is based; the only delivery area at launch. */
+  city: "Addis Ababa",
+  countryCode: "ET",
 } as const;
 
 export function absoluteUrl(path: string): string {

@@ -172,6 +172,7 @@ function CartRow({
           placeholderKey={line.itemId}
           alt={`${line.brand} ${line.description}`}
           className="size-20"
+          sizes="80px"
         />
       </Link>
 

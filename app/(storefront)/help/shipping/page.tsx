@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { formatPrice } from "@/lib/util/money";
 import { paymentSummary } from "@/lib/util/store-copy";
 import { PolicyPage } from "@/app/components/policy-page";
 
-export const metadata: Metadata = { title: "Delivery" };
+export const metadata: Metadata = pageMetadata({
+  title: "Delivery",
+  description: "Where Doxa delivers, what it costs and how long it takes.",
+  path: "/help/shipping",
+});
 // Reads store settings and the policy text; rendered per request (the reads are cached).
 export const dynamic = "force-dynamic";
 

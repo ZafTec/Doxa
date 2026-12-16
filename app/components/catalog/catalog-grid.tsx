@@ -16,8 +16,9 @@ export function CatalogGrid({ items, lowStockThreshold }: { items: ItemListItem[
 
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
-      {sortSoldOutLast(items).map((item) => (
-        <ProductCard key={item.id} item={item} lowStockThreshold={lowStockThreshold} />
+      {sortSoldOutLast(items).map((item, i) => (
+        // The first row is above the fold on desktop: load it eagerly (LCP).
+        <ProductCard key={item.id} item={item} lowStockThreshold={lowStockThreshold} priority={i < 3} />
       ))}
     </div>
   );

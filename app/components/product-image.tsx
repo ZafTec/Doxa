@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { fallbackPlaceholder } from "@/lib/placeholders/watches";
+import { canOptimizeImage } from "@/lib/util/image";
 
 /**
  * Square product image slot. Prefers a real asset URL; otherwise renders
@@ -7,8 +8,8 @@ import { fallbackPlaceholder } from "@/lib/placeholders/watches";
  * complete in dev. Brand initial only renders as a last-resort tint over
  * the placeholder.
  *
- * TODO(media): drop the Stitch placeholder once every Asset row carries
- * a Cloudinary URL.
+ * Images on hosts next.config.ts allows go through the optimizer (sized
+ * AVIF/WebP); anything else is served as-is (lib/util/image.ts).
  */
 export function ProductImage({
   brand,
@@ -17,6 +18,7 @@ export function ProductImage({
   priority,
   className = "",
   placeholderKey,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw",
 }: {
   brand: string;
   src?: string;
@@ -25,6 +27,8 @@ export function ProductImage({
   className?: string;
   /** Stable id used to pick a deterministic placeholder when `src` is missing. */
   placeholderKey?: string;
+  /** Rendered width hint for the optimizer; the default fits the catalog grid. */
+  sizes?: string;
 }) {
   const resolved = src ?? fallbackPlaceholder(placeholderKey ?? brand);
   const fallbackAlt = alt ?? `${brand} watch`;
@@ -40,10 +44,10 @@ export function ProductImage({
         src={resolved}
         alt={fallbackAlt}
         fill
-        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+        sizes={sizes}
         className="object-contain p-[8%]"
         priority={priority}
-        unoptimized
+        unoptimized={!canOptimizeImage(resolved)}
       />
     </div>
   );
