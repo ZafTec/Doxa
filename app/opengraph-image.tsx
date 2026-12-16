@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/lib/seo/config";
-import { brandColors, markSvg, svgDataUrl, wordmarkSvg } from "@/lib/brand/logo-svg";
+import { brandColors, logoSvg, svgDataUrl } from "@/lib/brand/logo-svg";
 
 export const alt = "Doxa - Watches";
 export const size = { width: 1200, height: 630 };
@@ -25,9 +25,8 @@ export default function Image() {
           backgroundColor: brandColors.ink,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-          <img src={svgDataUrl(markSvg(brandColors.paper))} width={168} height={168} alt="" />
-          <img src={svgDataUrl(wordmarkSvg(brandColors.paper))} width={415} height={100} alt="" />
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <img src={svgDataUrl(logoSvg(brandColors.paper))} width={540} height={130} alt="Doxa" />
         </div>
         <div style={{ display: "flex", marginTop: 48, fontSize: 36, fontWeight: 500, color: brandColors.muted }}>
           {siteConfig.tagline}

@@ -7,6 +7,7 @@ import { Minus, Plus, Trash2, X } from "lucide-react";
 import { useCartStore, useUiStore, type CartLine } from "@/lib/store";
 import { formatPrice } from "@/lib/util/money";
 import { useHasMounted } from "@/lib/util/use-has-mounted";
+import { useScrollLock } from "@/lib/util/use-scroll-lock";
 import { ProductImage } from "./product-image";
 import { IconButton } from "./ui/icon-button";
 import { Eyebrow } from "./ui/eyebrow";
@@ -29,6 +30,8 @@ export function CartDrawer() {
   const lines = mounted ? rawLines : [];
   const subtotal = mounted ? rawSubtotal : 0;
   const totalItems = mounted ? rawTotalItems : 0;
+
+  useScrollLock(open);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -61,7 +64,7 @@ export function CartDrawer() {
         initial={false}
         animate={{ transform: open ? "translateX(0%)" : "translateX(100%)" }}
         transition={drawerSpring}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[420px] flex-col border-l border-border bg-background"
+        className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[420px] flex-col overscroll-contain border-l border-border bg-background"
       >
         <header className="flex items-center justify-between border-b border-border px-6 py-5">
           <div>
@@ -166,7 +169,7 @@ function CartRow({
         href={`/watches/${line.itemId}`}
         transitionTypes={["nav-forward"]}
         aria-label={`Open ${line.brand} ${line.description}`}
-        className="block size-20 shrink-0"
+        className="block size-20 shrink-0 transition-opacity hover:opacity-80"
       >
         <ProductImage
           brand={line.brand}

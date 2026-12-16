@@ -34,7 +34,7 @@ export function StockControl({ variantId, stock }: { variantId: string; stock: n
 
   const parsed = Number(count);
   const canSet = count.trim() !== "" && Number.isInteger(parsed) && parsed >= 0 && parsed !== stock;
-  const step = "flex size-7 items-center justify-center border border-border hover:bg-muted disabled:opacity-40";
+  const step = "flex size-7 items-center justify-center border border-border transition-colors hover:border-muted-foreground hover:bg-muted active:scale-[0.94] disabled:opacity-40 disabled:hover:bg-transparent";
 
   return (
     <div className="flex flex-col items-end gap-1">

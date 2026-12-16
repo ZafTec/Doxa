@@ -4,6 +4,7 @@ import { setupAvailability } from "@/lib/server/auth/setup";
 import { SignInOptions } from "./login-form";
 import { FormAlert } from "@/app/components/ui/form-feedback";
 import { DoxaLogo } from "@/app/components/ui/doxa-logo";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function AdminLoginPage({
         {setupOpen && (
           <p className="mb-6 border border-border px-4 py-3 text-sm">
             No super admin has a password yet.{" "}
-            <Link href="/admin/setup" className="underline underline-offset-4">
+            <Link href="/admin/setup" className={textLinkClassName}>
               Set one up
             </Link>
             {googleEnabled ? " (or continue with Google)." : "."}

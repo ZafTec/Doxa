@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CatalogSectionSkeleton } from "@/app/components/skeletons";
 import { categoriesApi, itemsApi } from "@/lib/api";
 import { HeroBand } from "@/app/components/catalog/hero-band";
 import { FilterBar, type ActiveFilter } from "@/app/components/catalog/filter-bar";
@@ -56,11 +58,25 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return page > 1 || filtered ? meta : { ...meta, title: { absolute: siteConfig.defaultTitle } };
 }
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+/**
+ * The hero draws straight away; the catalog (filters, grid, pagination)
+ * streams in behind a skeleton of the same shape. Filter and page changes
+ * keep the current grid on screen until the new one is ready, so the grid
+ * crossfade (GridTransition) still runs - the skeleton only shows on a
+ * fresh visit.
+ */
+export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <>
+      <HeroBand />
+      <Suspense fallback={<CatalogSectionSkeleton />}>
+        <Catalog searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Catalog({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const currentPage = Math.max(1, parseInt(asString(sp.page) ?? "1", 10) || 1);
   const brand = asCsv(sp.brand);
@@ -124,7 +140,6 @@ export default async function HomePage({
       {currentPage === 1 && !q && !brand && !category && (
         <JsonLd data={[organizationJsonLd(settings), websiteJsonLd()]} />
       )}
-      <HeroBand />
       <FilterControls brands={brandOptions} categories={categoryOptions} />
       <FilterBar filters={filters} resultLabel={resultLabel} />
       <section className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">

@@ -9,6 +9,7 @@ import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { Input } from "@/app/components/ui/input";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 import { StockControl } from "./stock-control";
+import { actionLinkClassName, textLinkClassName } from "@/app/components/ui/text-link";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -119,11 +120,11 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
 
         {totalPages > 1 && (
           <div className="mt-6 flex justify-between text-sm">
-            {page > 1 ? <Link href={href({ page: page - 1 })}>Previous</Link> : <span />}
+            {page > 1 ? <Link href={href({ page: page - 1 })} className={actionLinkClassName}>Previous</Link> : <span />}
             <span className="text-muted-foreground">
               Page {page} of {totalPages}
             </span>
-            {page < totalPages ? <Link href={href({ page: page + 1 })}>Next</Link> : <span />}
+            {page < totalPages ? <Link href={href({ page: page + 1 })} className={actionLinkClassName}>Next</Link> : <span />}
           </div>
         )}
       </div>
@@ -148,7 +149,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
                     {m.orderNumber && m.orderId ? (
                       <>
                         {" "}
-                        <Link href={`/admin/orders/${m.orderId}`} className="underline underline-offset-4">
+                        <Link href={`/admin/orders/${m.orderId}`} className={textLinkClassName}>
                           {m.orderNumber}
                         </Link>
                       </>

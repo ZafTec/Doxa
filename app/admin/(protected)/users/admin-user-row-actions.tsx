@@ -89,7 +89,7 @@ export function AdminUserRowActions({
           aria-invalid={error ? true : undefined}
           className={inputClassNameCompact + " w-40"}
         />
-        <button type="submit" disabled={pending} className={eyebrowBaseClassName + " text-foreground disabled:opacity-40"}>
+        <button type="submit" disabled={pending} className={eyebrowBaseClassName + " text-foreground transition-opacity hover:opacity-70 disabled:opacity-40"}>
           Save
         </button>
         <button

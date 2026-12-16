@@ -16,6 +16,7 @@ import { NotificationList } from "@/app/admin/components/notification-list";
 import { formatDeliveryWindow, formatOrderTime as when } from "@/lib/util/order-number";
 import { notificationDeliveryLive } from "@/lib/server/notify";
 import { OrderActions } from "./order-actions";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -61,7 +62,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                         {l.itemId && l.variantId ? (
                           <>
                             {" · "}
-                            <Link href={`/admin/items/${l.itemId}`} className="underline underline-offset-4">
+                            <Link href={`/admin/items/${l.itemId}`} className={textLinkClassName}>
                               catalog
                             </Link>
                           </>
@@ -142,7 +143,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </Eyebrow>
             <p className="font-medium">{order.customerName}</p>
             <p>
-              <a href={`tel:${order.phone}`} className="underline underline-offset-4">
+              <a href={`tel:${order.phone}`} className={textLinkClassName}>
                 {formatEthiopianPhone(order.phone)}
               </a>
             </p>

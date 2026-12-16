@@ -247,6 +247,20 @@ never use `bg-[var(--background)]` arbitrary syntax.
      toolbar actions like "New item", row actions like "Remove"). This is typographic,
      not a button component - it's the same treatment as `<Eyebrow>` on an interactive
      element; don't force it through `<Button>`, which is normal-case only.
+- **Hover and cursor:** every button, link, clickable chip, row or card gets a hover
+  change and the hand cursor; disabled ones show `not-allowed` (base rules in
+  `globals.css`). Inline links use `textLinkClassName`, compact action links
+  `actionLinkClassName` (`ui/text-link.ts`). Don't ship an interactive element without
+  a hover.
+- **Loading:** no page sits empty while it loads. Use `Skeleton`/`SkeletonText` inside a
+  `LoadingRegion` (`ui/skeleton.tsx`) shaped like the real content. Admin routes each
+  have a `loading.tsx` (shapes in `app/admin/components/skeletons.tsx`); storefront
+  catalog pages stream behind in-page `Suspense` (`app/components/skeletons.tsx`). The
+  product page has none (it would break the image morph). New admin routes add a
+  `loading.tsx`.
+- **Side nav:** the admin header and side nav stay put (sticky, full viewport height);
+  only the main column scrolls. Below md the nav is a drawer. Drawers lock the page
+  behind them (`useScrollLock`).
 - **Primitives** (`app/components/ui/`): `Button`/`buttonVariants`, `IconButton`,
   `Input`/`Textarea`/`Select` (+ `inputClassName`/`inputClassNameCompact`),
   `Badge`/`badgeVariants` (the active-filter chip pattern - `subtle`/`outline`/`solid`),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cachedStoreSettings } from "@/lib/server/catalog";
 import { paymentSummary } from "@/lib/util/store-copy";
 import { InfoPage } from "@/app/components/info-page";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export const metadata: Metadata = pageMetadata({
   title: "FAQ",
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 // Reads store settings or the catalog; rendered per request (the reads are cached).
 export const dynamic = "force-dynamic";
 
-const link = "underline underline-offset-4";
+const link = textLinkClassName;
 
 export default async function HelpFaqPage() {
   const s = await cachedStoreSettings();

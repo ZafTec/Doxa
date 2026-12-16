@@ -15,6 +15,7 @@ import { Input, Select } from "@/app/components/ui/input";
 import { buttonVariants } from "@/app/components/ui/button";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 import { RemoveSubscriber } from "./remove-subscriber";
+import { actionLinkClassName } from "@/app/components/ui/text-link";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -145,7 +146,7 @@ export default async function AdminSubscribersPage({ searchParams }: { searchPar
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between text-sm">
           {page > 1 ? (
-            <Link href={href({ page: page - 1 })} className={eyebrowBaseClassName}>
+            <Link href={href({ page: page - 1 })} className={actionLinkClassName}>
               ← Newer
             </Link>
           ) : (
@@ -155,7 +156,7 @@ export default async function AdminSubscribersPage({ searchParams }: { searchPar
             Page {page} of {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={href({ page: page + 1 })} className={eyebrowBaseClassName}>
+            <Link href={href({ page: page + 1 })} className={actionLinkClassName}>
               Older →
             </Link>
           ) : (

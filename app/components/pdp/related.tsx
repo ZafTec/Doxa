@@ -7,21 +7,24 @@ import { totalStock } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
 import { LinkPending } from "../ui/link-pending";
+import { LoadingRegion, Skeleton, SkeletonText } from "../ui/skeleton";
 
 /** Placeholder while related watches stream in; same footprint as the real row. */
 export function RelatedSkeleton() {
   return (
-    <section className="mt-32" aria-hidden>
-      <div className="mb-10 h-8 w-56 bg-muted" />
-      <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i}>
-            <div className="mb-4 aspect-square bg-muted" />
-            <div className="h-3 w-20 bg-muted" />
-            <div className="mt-2 h-4 w-32 bg-muted" />
-          </div>
-        ))}
-      </div>
+    <section className="mt-32">
+      <LoadingRegion label="Loading related watches">
+        <SkeletonText size="headline" className="mb-10 w-56" />
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i}>
+              <Skeleton className="mb-4 aspect-square" />
+              <SkeletonText size="eyebrow" className="w-20" />
+              <SkeletonText className="mt-2 h-4 w-32" />
+            </div>
+          ))}
+        </div>
+      </LoadingRegion>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
 import { POLICY_PATHS, policySlugFromParam } from "@/lib/content/policies";
 import { eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { PolicyForm } from "./policy-form";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export default async function AdminPolicyEditPage({ params }: { params: Promise<{ slug: string }> }) {
   const admin = await authApi.me();
@@ -22,7 +23,7 @@ export default async function AdminPolicyEditPage({ params }: { params: Promise<
         <h1 className="mb-1 text-2xl font-semibold tracking-tight">{policy.title}</h1>
         <p className="text-sm text-muted-foreground">
           Shown at{" "}
-          <a href={POLICY_PATHS[slug]} target="_blank" className="underline underline-offset-4">
+          <a href={POLICY_PATHS[slug]} target="_blank" className={textLinkClassName}>
             {POLICY_PATHS[slug]}
           </a>
           . Write <code>## Heading</code>, <code>- list item</code>, <code>**bold**</code> and{" "}

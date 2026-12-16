@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { parsePolicyText, type Inline } from "@/lib/util/policy-text";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 function InlineText({ parts }: { parts: Inline[] }) {
   return (
@@ -7,7 +8,7 @@ function InlineText({ parts }: { parts: Inline[] }) {
       {parts.map((part, i) => {
         if (part.type === "bold") return <strong key={i} className="font-medium text-foreground">{part.text}</strong>;
         if (part.type === "link") {
-          const className = "text-foreground underline underline-offset-4";
+          const className = "text-foreground " + textLinkClassName;
           return part.href.startsWith("/") ? (
             <Link key={i} href={part.href} className={className}>
               {part.text}

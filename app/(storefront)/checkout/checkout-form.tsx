@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/lib/store";
 import { useHasMounted } from "@/lib/util/use-has-mounted";
+import { CheckoutFormSkeleton } from "@/app/components/skeletons";
 import { formatPrice } from "@/lib/util/money";
 import { storeClientApi, type Quote } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
@@ -21,6 +22,7 @@ import { Field, FieldError, FormAlert, focusFirstInvalid } from "@/app/component
 import { Input, Select, Textarea } from "@/app/components/ui/input";
 import { ProductImage } from "@/app/components/product-image";
 import { NEWSLETTER_CHECKBOX_CONSENT } from "@/lib/content/newsletter";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 const PAYMENT_HELP: Record<PaymentMethod, string> = {
   CASH_ON_DELIVERY: "Pay the courier in cash when your watch arrives.",
@@ -139,14 +141,14 @@ export function CheckoutForm({
   }
 
   if (!mounted) {
-    return <p className="text-sm text-muted-foreground">Loading your bag…</p>;
+    return <CheckoutFormSkeleton />;
   }
 
   if (placedHref) {
     return (
       <p className="text-sm text-muted-foreground">
         Order placed. Opening your order…{" "}
-        <Link href={placedHref} className="underline underline-offset-4">
+        <Link href={placedHref} className={textLinkClassName}>
           Open it now
         </Link>
       </p>
@@ -304,7 +306,7 @@ export function CheckoutForm({
                       <button
                         type="button"
                         onClick={() => setQuantity(line.variantId, q.available)}
-                        className="block text-xs underline underline-offset-2"
+                        className={"block text-xs " + textLinkClassName}
                       >
                         Change to {q.available}
                       </button>
@@ -314,7 +316,7 @@ export function CheckoutForm({
                     <button
                       type="button"
                       onClick={() => setQuantity(line.variantId, 0)}
-                      className="block text-xs underline underline-offset-2"
+                      className={"block text-xs " + textLinkClassName}
                     >
                       Remove from bag
                     </button>
@@ -355,15 +357,15 @@ export function CheckoutForm({
         </p>
         <p className="text-xs text-muted-foreground">
           By placing the order you agree to our{" "}
-          <Link href="/legal/terms" className="underline underline-offset-4" target="_blank">
+          <Link href="/legal/terms" className={textLinkClassName} target="_blank">
             terms
           </Link>
           . See{" "}
-          <Link href="/help/shipping" className="underline underline-offset-4" target="_blank">
+          <Link href="/help/shipping" className={textLinkClassName} target="_blank">
             delivery
           </Link>{" "}
           and{" "}
-          <Link href="/help/returns" className="underline underline-offset-4" target="_blank">
+          <Link href="/help/returns" className={textLinkClassName} target="_blank">
             returns
           </Link>
           .
