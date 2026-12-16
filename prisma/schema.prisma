@@ -172,8 +172,13 @@ model Order {
     deliveryFee Int
     total Int
 
+    /// Delivery window promised to the shopper (calendar days, Addis Ababa).
+    deliveryWindowStart DateTime? @db.Date
+    deliveryWindowEnd DateTime? @db.Date
+
     items OrderItem[]
     events OrderEvent[]
+    notifications NotificationLog[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -207,11 +212,49 @@ model OrderEvent {
     type String
     message String
     actor String?
+    /// The status an order moved to, on "created" and "status" events.
+    status OrderStatus?
+    /// Shown on the shopper's order timeline. Staff notes and stock events stay internal.
+    customerVisible Boolean @default(false)
     createdAt DateTime @default(now())
 
     order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
     @@index([orderId, createdAt])
+}
+
+enum NotificationChannel {
+    SMS
+    EMAIL
+}
+
+enum NotificationStatus {
+    /// No provider configured: written here instead of being sent.
+    LOGGED
+    SENT
+    FAILED
+}
+
+/// Every order notification, sent or not. See docs/notifications.md.
+model NotificationLog {
+    id String @id @default(uuid())
+    orderId String?
+    /// Template key, e.g. ORDER_CONFIRMED.
+    template String
+    channel NotificationChannel
+    recipient String
+    subject String?
+    body String
+    status NotificationStatus
+    provider String
+    providerMessageId String?
+    error String?
+    createdAt DateTime @default(now())
+
+    order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+    @@index([orderId, template, channel])
+    @@index([createdAt])
 }
 
 /// Single-row store configuration (id is always 1), edited by super admins.

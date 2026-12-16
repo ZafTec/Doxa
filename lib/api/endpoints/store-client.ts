@@ -38,7 +38,16 @@ export const storeClientApi = {
   track: (payload: { number: string; phone: string }) =>
     api.post<{ number: string; accessToken: string }>("/order/track", payload),
 
-  updateOrder: (id: string, payload: { status?: OrderStatus; paymentStatus?: PaymentStatus; note?: string }) =>
+  updateOrder: (
+    id: string,
+    payload: {
+      status?: OrderStatus;
+      paymentStatus?: PaymentStatus;
+      note?: string;
+      customerMessage?: string;
+      deliveryWindow?: { start: string; end?: string } | null;
+    },
+  ) =>
     api.patch<AdminOrderDto>(`/admin/order/${id}`, payload),
 
   updateSettings: (payload: StoreSettingsDto) => api.put<StoreSettingsDto>("/settings", payload),

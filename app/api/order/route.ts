@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { invalidateItems } from "@/lib/server/catalog";
 import { db } from "@/lib/server/db";
 import { handler, parseBody } from "@/lib/server/http";
 import { createOrderSchema } from "@/lib/server/order/schema";
 import { createOrder } from "@/lib/server/order/service";
 import { signUpForNewsletter } from "@/lib/server/newsletter/signup";
+import { notifyOrder } from "@/lib/server/notify";
 
 /** Public: places a guest order. Returns the number and the private link token. */
 export const POST = handler(async (request: Request) => {
@@ -18,5 +19,6 @@ export const POST = handler(async (request: Request) => {
       console.error("[newsletter] checkout opt-in failed", err);
     });
   }
+  after(() => notifyOrder({ number: order.number, template: "ORDER_PLACED" }));
   return NextResponse.json(order, { status: 201 });
 });

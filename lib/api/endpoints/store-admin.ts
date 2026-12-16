@@ -1,7 +1,7 @@
 import "server-only";
 import { requireEditor, requireSuperAdmin } from "@/lib/server/auth/session";
 import { db } from "@/lib/server/db";
-import { getAdminOrder, listOrders } from "@/lib/server/order/service";
+import { getAdminOrder, listNotifications, listOrders } from "@/lib/server/order/service";
 import type { ListOrdersQuery } from "@/lib/server/order/schema";
 import { getStoreSettingsForAdmin } from "@/lib/server/settings/service";
 import { getMessage, listMessages, unreadMessageCount, type ListMessagesQuery } from "@/lib/server/inbox/service";
@@ -24,6 +24,10 @@ export const storeAdminApi = {
   order: async (id: string) => {
     await requireEditor();
     return getAdminOrder(db(), id);
+  },
+  notifications: async (query: { channel?: "SMS" | "EMAIL"; page?: number }) => {
+    await requireEditor();
+    return listNotifications(db(), query);
   },
   settings: async () => {
     await requireSuperAdmin();
