@@ -5,9 +5,11 @@ import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 export function AdminShell({
   admin,
+  unreadMessages = 0,
   children,
 }: {
   admin: CurrentAdmin;
+  unreadMessages?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -30,7 +32,7 @@ export function AdminShell({
 
       <div className="flex flex-1">
         <aside className="w-56 shrink-0 border-r border-border py-6">
-          <AdminNav role={admin.role} />
+          <AdminNav role={admin.role} unreadMessages={unreadMessages} />
         </aside>
         <main className="flex-1 p-8">{children}</main>
       </div>

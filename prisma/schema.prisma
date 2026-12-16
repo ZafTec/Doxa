@@ -165,6 +165,8 @@ model Order {
     subcity String
     addressLine String
     notes String?
+    /// The shopper ticked the newsletter box at checkout.
+    marketingOptIn Boolean @default(false)
 
     subtotal Int
     deliveryFee Int
@@ -177,6 +179,7 @@ model Order {
     updatedAt DateTime @updatedAt
 
     @@index([status, createdAt])
+    @@index([createdAt])
     @@index([phone])
 }
 
@@ -248,6 +251,14 @@ model PolicyPage {
     updatedAt DateTime @updatedAt
 }
 
+enum MessageStatus {
+    /// Not opened in the admin panel yet.
+    NEW
+    READ
+    REPLIED
+    ARCHIVED
+}
+
 /// A message sent from the storefront's contact form.
 model ContactMessage {
     id String @id @default(uuid())
@@ -255,15 +266,67 @@ model ContactMessage {
     email String
     subject String
     message String
-    handled Boolean @default(false)
+    /// Optional order reference the sender typed, e.g. DX-7K3F9Q.
+    orderNumber String?
+    status MessageStatus @default(NEW)
+    /// The sender ticked the newsletter box on the contact form.
+    newsletterOptIn Boolean @default(false)
+    readAt DateTime?
+    repliedAt DateTime?
+    /// Email of the admin who marked it replied.
+    repliedBy String?
     createdAt DateTime @default(now())
+    updatedAt DateTime @default(now()) @updatedAt
 
-    @@index([handled, createdAt])
+    @@index([status, createdAt])
+    @@index([createdAt])
 }
 
-/// Newsletter sign-up from the storefront.
+enum SubscriberStatus {
+    /// Signed up, waiting for the confirmation email link (double opt-in).
+    PENDING
+    SUBSCRIBED
+    UNSUBSCRIBED
+}
+
+enum SubscriberSource {
+    FOOTER
+    NEWSLETTER_PAGE
+    CONTACT_PAGE
+    CONTACT_FORM
+    CHECKOUT
+    ADMIN
+}
+
+/// Newsletter subscriber with a record of consent (what they saw, where and when).
 model NewsletterSubscriber {
     id String @id @default(uuid())
     email String @unique
+    status SubscriberStatus @default(SUBSCRIBED)
+    source SubscriberSource @default(NEWSLETTER_PAGE)
+    /// The exact opt-in wording shown when they agreed.
+    consentText String @default("")
+    consentAt DateTime @default(now())
+    confirmedAt DateTime?
+    unsubscribedAt DateTime?
+    /// Secret for the unsubscribe link. Never shown in the admin panel.
+    unsubscribeToken String @unique @default(uuid())
+    /// Secret for the double opt-in confirmation link; cleared once used.
+    confirmToken String? @unique
     createdAt DateTime @default(now())
+    updatedAt DateTime @default(now()) @updatedAt
+
+    @@index([status, createdAt])
+    @@index([confirmedAt])
+}
+
+/// Sliding-window rate limit hits (contact form, newsletter sign-up). Keys are
+/// hashed client IPs, never raw addresses. Old rows are pruned as new ones come in.
+model RateLimitHit {
+    id String @id @default(uuid())
+    key String
+    createdAt DateTime @default(now())
+
+    @@index([key, createdAt])
+    @@index([createdAt])
 }
