@@ -1,8 +1,15 @@
 import type { CurrentAdmin } from "@/lib/api";
 import { AdminNav } from "./admin-nav";
+import { AdminMobileNav } from "./admin-mobile-nav";
 import { LogoutButton } from "./logout-button";
 import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
+/**
+ * The header and side nav stay where they are; only the page content
+ * scrolls. The nav is sticky under the header at full viewport height and
+ * tightens its rows on short screens so it fits without a scrollbar of its
+ * own. Below md it moves into a drawer opened from the header.
+ */
 export function AdminShell({
   admin,
   unreadMessages = 0,
@@ -13,14 +20,15 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="flex h-16 items-center justify-between border-b border-border px-6">
+    <div className="flex min-h-dvh flex-1 flex-col">
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 md:px-6">
         <span className="flex items-center gap-3">
+          <AdminMobileNav role={admin.role} unreadMessages={unreadMessages} />
           <DoxaLogo size="sm" />
           <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Admin</span>
         </span>
-        <div className="flex items-center gap-4">
-          <span className="text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="hidden min-w-0 truncate text-xs text-muted-foreground sm:block">
             {admin.name ?? admin.email}
             <span className="ml-2 text-muted-foreground/70">
               {admin.role === "SUPER_ADMIN" ? "Super Admin" : "Editor"}
@@ -31,10 +39,10 @@ export function AdminShell({
       </header>
 
       <div className="flex flex-1">
-        <aside className="w-56 shrink-0 border-r border-border py-6">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-56 shrink-0 self-start overflow-hidden border-r border-border py-6 md:block [@media(max-height:620px)]:py-3">
           <AdminNav role={admin.role} unreadMessages={unreadMessages} />
         </aside>
-        <main className="flex-1 p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">{children}</main>
       </div>
     </div>
   );
