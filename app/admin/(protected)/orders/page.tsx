@@ -86,7 +86,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <tbody>
             {result.data.map((o) => (
               <tr key={o.id} className="border-b border-border">
-                <td className="py-3 pr-4 font-medium">
+                <td className="py-3 pr-4 font-mono font-medium tracking-[0.04em]">
                   <Link href={`/admin/orders/${o.id}`} className="underline-offset-4 hover:underline">
                     {o.number}
                   </Link>
