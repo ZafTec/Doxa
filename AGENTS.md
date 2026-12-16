@@ -85,6 +85,29 @@ The storefront itself is still guest-only in v1: no customer login, no `useSessi
   at `/collections/<slug>` (slug derived from the category name, `lib/util/slug.ts`).
   See `docs/seo.md`.
 
+## Contact, newsletter and dashboard
+
+- Contact form: `POST /api/contact` -> `ContactMessage` (status `NEW` / `READ` /
+  `REPLIED` / `ARCHIVED`). Opening a message in `/admin/messages/<id>` marks it read;
+  replies go out from the admin's own mail app (mailto) and get marked replied.
+- Public forms (contact, newsletter sign-up, unsubscribe by email) have a honeypot
+  (`website`) and a per-IP limit kept in Postgres (`lib/server/rate-limit.ts`,
+  `RateLimitHit`, IPs stored only as salted hashes). Add new public forms to `RATE_LIMITS`.
+- Newsletter: `NewsletterSubscriber` keeps status, source, the exact consent wording and
+  when. Wording lives in `lib/content/newsletter.ts`; opt-in boxes are never pre-ticked.
+  Sign-ups go through `signUpForNewsletter` (`lib/server/newsletter/signup.ts`): double
+  opt-in (PENDING until the emailed link) when an email provider is configured, otherwise
+  single opt-in. Unsubscribe: `/newsletter/unsubscribe?token=` (unsubscribes on open, in the
+  browser so link scanners don't) and RFC 8058 one-click `POST
+  /api/newsletter/unsubscribe?token=`. Only email `SUBSCRIBED` rows, and always add
+  `unsubscribeHeaders()` plus a visible unsubscribe link.
+- Email: `lib/server/mail` picks a provider from env (Resend over HTTP when
+  `RESEND_API_KEY` and `MAIL_FROM` are set, otherwise log-only). `sendMail` never throws.
+  See `docs/email.md`.
+- Admin overview (`/admin`): `lib/server/dashboard/service.ts`, ranges and Addis Ababa
+  time buckets in `range.ts`. Sales = orders not cancelled. Charts are one series each
+  (`app/admin/components/charts/bar-chart.tsx`): never a second y-axis.
+
 **Admin auth exists** (`app/admin/`), separate from the storefront: email + password
 (`/api/auth/login`, scrypt hashes in `lib/server/auth/password.ts`, 5 failures lock for 15
 minutes) and optional Google OAuth. Admins are an allowlist - both only succeed for an
