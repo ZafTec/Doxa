@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="flex h-16 items-center border-b border-border px-6 md:px-12">
-        <Link href="/" aria-label="Doxa home" className="text-foreground">
+        <Link href="/" aria-label="Doxa home" className="text-foreground transition-opacity hover:opacity-70">
           <DoxaLogo size="sm" />
         </Link>
       </header>

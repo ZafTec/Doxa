@@ -5,6 +5,7 @@ import { notificationDeliveryLive } from "@/lib/server/notify";
 import { badgeVariants } from "@/app/components/ui/badge";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 import { NotificationList } from "@/app/admin/components/notification-list";
+import { actionLinkClassName } from "@/app/components/ui/text-link";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -64,11 +65,11 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
 
       {pages > 1 && (
         <div className="flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={href({ page: page - 1 })}>← Newer</Link> : <span />}
+          {page > 1 ? <Link href={href({ page: page - 1 })} className={actionLinkClassName}>← Newer</Link> : <span />}
           <span className="text-muted-foreground tabular-nums">
             Page {page} of {pages}
           </span>
-          {page < pages ? <Link href={href({ page: page + 1 })}>Older →</Link> : <span />}
+          {page < pages ? <Link href={href({ page: page + 1 })} className={actionLinkClassName}>Older →</Link> : <span />}
         </div>
       )}
     </div>

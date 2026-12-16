@@ -29,7 +29,7 @@ export function SiteHeader() {
           <IconButton onClick={toggleSidebar} aria-label="Open menu">
             <Menu className="size-5" />
           </IconButton>
-          <Link href="/" aria-label="Doxa home" className="text-foreground">
+          <Link href="/" aria-label="Doxa home" className="text-foreground transition-opacity hover:opacity-70">
             <DoxaLogo size="sm" />
           </Link>
         </div>

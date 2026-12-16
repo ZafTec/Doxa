@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { setupAvailability } from "@/lib/server/auth/setup";
 import { SetupForm } from "./setup-form";
 import { DoxaLogo } from "@/app/components/ui/doxa-logo";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function AdminSetupPage() {
             {state === "done"
               ? "Setup is already done."
               : "Setup isn't configured on this deployment (no SETUP_TOKEN)."}{" "}
-            <Link href="/admin/login" className="underline underline-offset-4">
+            <Link href="/admin/login" className={textLinkClassName}>
               Go to sign in
             </Link>
             .

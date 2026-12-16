@@ -6,6 +6,7 @@ import { Card } from "@/app/components/ui/card";
 import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { buttonVariants } from "@/app/components/ui/button";
 import { MessageActions } from "./message-actions";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Addis_Ababa" });
@@ -44,7 +45,7 @@ export default async function AdminMessagePage({ params }: { params: Promise<{ i
           <dt className={eyebrowBaseClassName + " mb-1 text-muted-foreground"}>Order</dt>
           <dd>
             {m.order ? (
-              <Link href={`/admin/orders/${m.order.id}`} className="underline underline-offset-4">
+              <Link href={`/admin/orders/${m.order.id}`} className={textLinkClassName}>
                 {m.order.number} · {ORDER_STATUS_LABELS[m.order.status as OrderStatus] ?? m.order.status}
               </Link>
             ) : m.orderNumber ? (

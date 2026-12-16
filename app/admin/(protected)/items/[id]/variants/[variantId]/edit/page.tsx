@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { itemsApi } from "@/lib/api";
 import { VariantForm } from "@/app/admin/components/variant-form";
 import { eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export default async function EditVariantPage({
   params,
@@ -25,7 +26,7 @@ export default async function EditVariantPage({
       <h1 className="mb-1 text-2xl font-semibold tracking-tight">Edit variant</h1>
       <p className="mb-8 text-sm text-muted-foreground">
         {variant.name} ·{" "}
-        <Link href={`/admin/items/${id}/variants/${variantId}/assets`} className="underline underline-offset-4">
+        <Link href={`/admin/items/${id}/variants/${variantId}/assets`} className={textLinkClassName}>
           Manage images
         </Link>
       </p>

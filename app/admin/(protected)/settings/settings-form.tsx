@@ -9,6 +9,7 @@ import { minorToMajorString, parseMajorToMinor } from "@/lib/util/money";
 import { FormField, inputClassName, SubmitButton } from "@/app/admin/components/form-field";
 import { FormError, FormNotice } from "@/app/admin/components/form-error";
 import { focusFirstInvalid } from "@/app/components/ui/form-feedback";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 type FieldErrors = Partial<Record<"deliveryFee" | "freeDeliveryThreshold" | "contactEmail" | "lowStockThreshold", string>>;
 
@@ -163,7 +164,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       <p className="text-xs text-muted-foreground">
         Shoppers see &ldquo;Only N left&rdquo; at or below this, and the dashboard and Inventory list it as low.
         Returns, delivery, terms and privacy text now live under{" "}
-        <Link href="/admin/policies" className="underline underline-offset-4">
+        <Link href="/admin/policies" className={textLinkClassName}>
           Policies
         </Link>
         .

@@ -10,6 +10,7 @@ import { NewsletterSignup } from "@/app/components/newsletter-signup";
 import { storeClientApi, type NewsletterOutcome } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
 import { NEWSLETTER_CHECKBOX_CONSENT } from "@/lib/content/newsletter";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 /** Common reasons people write in, so most messages arrive already sorted. */
 const TOPICS = ["An order I placed", "A watch or availability", "Delivery", "Returns or warranty", "Something else"];
@@ -104,7 +105,7 @@ export function ContactPageView({
               <p className="text-muted-foreground">Check your inbox to confirm your newsletter sign-up.</p>
             )}
             {sent.newsletter === "subscribed" && <p className="text-muted-foreground">You&rsquo;re also on the newsletter.</p>}
-            <Link href="/" className="inline-block underline underline-offset-4">
+            <Link href="/" className={"inline-block " + textLinkClassName}>
               Back to the shop
             </Link>
           </div>
@@ -169,7 +170,7 @@ export function ContactPageView({
             </Button>
             <p className="text-xs text-muted-foreground">
               We use your details only to answer this message. See our{" "}
-              <Link href="/legal/privacy" className="underline underline-offset-4">
+              <Link href="/legal/privacy" className={textLinkClassName}>
                 privacy policy
               </Link>
               .

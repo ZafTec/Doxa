@@ -13,6 +13,7 @@ import { badgeVariants } from "@/app/components/ui/badge";
 import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
 import { Input } from "@/app/components/ui/input";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
+import { actionLinkClassName } from "@/app/components/ui/text-link";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -119,7 +120,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between text-sm">
           {page > 1 ? (
-            <Link href={href({ page: page - 1 })} className={eyebrowBaseClassName}>
+            <Link href={href({ page: page - 1 })} className={actionLinkClassName}>
               ← Newer
             </Link>
           ) : (
@@ -129,7 +130,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             Page {page} of {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={href({ page: page + 1 })} className={eyebrowBaseClassName}>
+            <Link href={href({ page: page + 1 })} className={actionLinkClassName}>
               Older →
             </Link>
           ) : (

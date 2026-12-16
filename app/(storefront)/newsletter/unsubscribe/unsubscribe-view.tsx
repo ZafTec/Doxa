@@ -8,6 +8,7 @@ import { Button } from "@/app/components/ui/button";
 import { storeClientApi } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
 import { FieldError, FormAlert } from "@/app/components/ui/form-feedback";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -67,7 +68,7 @@ export function UnsubscribeView({ token }: { token: string | null }) {
               : "If that address was on the list, it won't get any more newsletter emails."}{" "}
             This only stops the newsletter.
           </p>
-          <Link href="/newsletter" className="text-sm underline underline-offset-4">
+          <Link href="/newsletter" className={"text-sm " + textLinkClassName}>
             Changed your mind? Sign up again
           </Link>
         </div>

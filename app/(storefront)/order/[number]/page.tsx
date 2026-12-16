@@ -17,6 +17,7 @@ import { ProductImage } from "@/app/components/product-image";
 import { OrderNumberHero } from "@/app/components/order-number";
 import { OrderProgress, OrderTimeline, stepTimes } from "@/app/components/order-timeline";
 import { formatDeliveryWindow, formatOrderTime } from "@/lib/util/order-number";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 export const metadata: Metadata = { title: "Your order", robots: noindex };
 export const dynamic = "force-dynamic";
@@ -79,7 +80,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         note={
           <>
             Keep this number. With the phone you ordered with, it&apos;s how you find this order again on{" "}
-            <Link href={`/track-order?number=${order.number}`} className="text-foreground underline underline-offset-4">
+            <Link href={`/track-order?number=${order.number}`} className={"text-foreground " + textLinkClassName}>
               Track an order
             </Link>
             , and it&apos;s what to give us if you call.

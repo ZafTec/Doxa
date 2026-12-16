@@ -9,6 +9,7 @@ import { normalizeOrderNumber } from "@/lib/util/order-number";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Field, FormAlert, focusFirstInvalid } from "@/app/components/ui/form-feedback";
+import { textLinkClassName } from "@/app/components/ui/text-link";
 
 type Problem = { kind: "not_found" } | { kind: "message"; text: string };
 type Errors = Partial<Record<"number" | "phone", string>>;
@@ -59,7 +60,7 @@ export function TrackOrderForm({ initialNumber = "" }: { initialNumber?: string 
             <li>Use the phone number you entered at checkout.</li>
             <li>
               Still stuck?{" "}
-              <Link href="/contact" className="text-foreground underline underline-offset-4">
+              <Link href="/contact" className={"text-foreground " + textLinkClassName}>
                 Contact us
               </Link>{" "}
               with your order number and we&apos;ll find it.

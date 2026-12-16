@@ -7,8 +7,9 @@ const base =
 
 const variantClass: Record<BadgeVariant, string> = {
   subtle: "bg-muted text-foreground hover:bg-muted/70",
-  outline: "border border-border text-foreground",
-  solid: "bg-accent text-accent-foreground",
+  // Chips are often links or buttons (filters, tabs); only those get a hover.
+  outline: "border border-border text-foreground [&:is(a,button)]:hover:border-muted-foreground [&:is(a,button)]:hover:bg-muted",
+  solid: "bg-accent text-accent-foreground [&:is(a,button)]:hover:opacity-90",
 };
 
 /**
