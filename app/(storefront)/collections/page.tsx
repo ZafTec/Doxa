@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { CollectionsSkeleton } from "@/app/components/skeletons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cachedCategoriesWithCounts } from "@/lib/server/catalog";
@@ -22,7 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 // Reads store settings or the catalog; rendered per request (the reads are cached).
 export const dynamic = "force-dynamic";
 
-export default async function CollectionsPage() {
+/** Covers stream in behind a skeleton of the same grid. */
+export default function CollectionsPage() {
+  return (
+    <Suspense fallback={<CollectionsSkeleton />}>
+      <Collections />
+    </Suspense>
+  );
+}
+
+async function Collections() {
   const categories = (await cachedCategoriesWithCounts().catch(() => [])).filter((c) => c.itemCount > 0);
 
   if (categories.length === 0) {

@@ -242,6 +242,39 @@ body {
   }
 }
 
+/*
+ * Skeleton shimmer (ui/skeleton.tsx): a faint band of light crosses each
+ * grey block every 1.6s, all blocks in step, so a loading page reads as
+ * "on its way" rather than empty. Starts after 150ms so instant loads never
+ * flash it. Static under reduced motion.
+ */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -100% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 6%, transparent),
+    transparent
+  );
+  animation: doxa-shimmer 1.6s var(--vt-ease) 150ms infinite;
+}
+@keyframes doxa-shimmer {
+  to {
+    translate: 100% 0;
+  }
+}
+/* Skeletons fade in, so a load that finishes quickly doesn't flash grey. */
+.skeleton-fade {
+  animation: doxa-fade 200ms ease-out 100ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
@@ -251,6 +284,10 @@ body {
     animation-delay: 0s !important;
   }
   /* Still say "loading", just without the movement. */
+  .skeleton::after,
+  .skeleton-fade {
+    animation: none;
+  }
   .link-pending[data-pending] {
     animation: none;
     transform: scaleX(1);

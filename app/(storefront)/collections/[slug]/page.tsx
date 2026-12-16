@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { CollectionGridSkeleton } from "@/app/components/skeletons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { itemsApi } from "@/lib/api";
@@ -50,15 +52,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   if (!collection) notFound();
 
   const currentPage = pageFrom(sp.page);
-  const [result, settings] = await Promise.all([
-    itemsApi
-      .list({ category: [collection.name], pageNumber: currentPage - 1, pageSize: PAGE_SIZE })
-      .catch(() => null),
-    cachedStoreSettings().catch(() => null),
-  ]);
-  const items = result?.data ?? [];
-  const totalCount = result?.metadata.totalCount ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const path = collectionPath(collection.name);
   const crumbs: Crumb[] = [
     { label: "Watches", href: "/" },
@@ -68,17 +61,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 pt-12 pb-8 md:px-12 lg:px-20">
-      <JsonLd
-        data={[
-          collectionJsonLd({
-            name: `${collection.name} watches`,
-            description: collectionDescription(collection.name, collection.itemCount),
-            path,
-            items,
-          }),
-          breadcrumbJsonLd(crumbs, path),
-        ]}
-      />
+      <JsonLd data={[breadcrumbJsonLd(crumbs, path)]} />
       <Breadcrumbs crumbs={crumbs} />
       <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -86,9 +69,48 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{collection.name}</h1>
         </div>
         <Eyebrow className="tabular-nums">
-          {totalCount} {totalCount === 1 ? "watch" : "watches"}
+          {collection.itemCount} {collection.itemCount === 1 ? "watch" : "watches"}
         </Eyebrow>
       </div>
+      {/* The header is known from the cached category list; the watches
+          stream in behind a skeleton. Page changes keep the current grid
+          until the next one is ready, so GridTransition still slides. */}
+      <Suspense fallback={<CollectionGridSkeleton />}>
+        <CollectionGrid name={collection.name} itemCount={collection.itemCount} path={path} currentPage={currentPage} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function CollectionGrid({
+  name,
+  itemCount,
+  path,
+  currentPage,
+}: {
+  name: string;
+  itemCount: number;
+  path: string;
+  currentPage: number;
+}) {
+  const [result, settings] = await Promise.all([
+    itemsApi.list({ category: [name], pageNumber: currentPage - 1, pageSize: PAGE_SIZE }).catch(() => null),
+    cachedStoreSettings().catch(() => null),
+  ]);
+  const items = result?.data ?? [];
+  const totalCount = result?.metadata.totalCount ?? itemCount;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  return (
+    <>
+      <JsonLd
+        data={collectionJsonLd({
+          name: `${name} watches`,
+          description: collectionDescription(name, itemCount),
+          path,
+          items,
+        })}
+      />
       <GridTransition viewKey={String(currentPage)}>
         <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
       </GridTransition>
@@ -99,6 +121,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           hrefForPage={(p) => (p <= 1 ? path : `${path}?page=${p}`)}
         />
       </div>
-    </div>
+    </>
   );
 }
