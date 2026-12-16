@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { Button, buttonVariants } from "@/app/components/ui/button";
 import { DoxaAvatar } from "@/app/components/ui/doxa-avatar";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 /**
  * Root error boundary - catches anything thrown while rendering a route
@@ -25,8 +26,8 @@ export default function Error({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="flex h-16 items-center border-b border-border px-6 md:px-12">
-        <Link href="/" className="text-xl font-bold tracking-[0.2em] text-foreground">
-          DOXA
+        <Link href="/" aria-label="Doxa home" className="text-foreground">
+          <DoxaLogo size="sm" />
         </Link>
       </header>
       <main className="mx-auto flex max-w-[640px] flex-1 flex-col items-center justify-center px-6 py-32 text-center">

@@ -1,6 +1,7 @@
 import type { CurrentAdmin } from "@/lib/api";
 import { AdminNav } from "./admin-nav";
 import { LogoutButton } from "./logout-button";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 export function AdminShell({
   admin,
@@ -12,7 +13,10 @@ export function AdminShell({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="flex h-16 items-center justify-between border-b border-border px-6">
-        <span className="text-sm font-bold tracking-[0.2em]">DOXA ADMIN</span>
+        <span className="flex items-center gap-3">
+          <DoxaLogo size="sm" />
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Admin</span>
+        </span>
         <div className="flex items-center gap-4">
           <span className="text-xs text-muted-foreground">
             {admin.name ?? admin.email}

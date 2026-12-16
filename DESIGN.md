@@ -271,10 +271,9 @@ wrong-looking outline is fixed at the base rule, never locally overridden.
 ### Navigation
 Header nav links are `text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground`
 with a `hover:text-foreground` transition and a `border-b border-transparent` reserved for
-an active-state underline. The wordmark is set in heavy tracked caps
-(`text-xl font-bold tracking-[0.2em]` in the header/sidebar, `text-3xl` with
-`tracking-[0.25em]` in the footer) - the one place the system permits a bold weight beyond
-600.
+an active-state underline. The logo is drawn, not typeset: `DoxaLogo` (mark plus
+wordmark) at `sm` in the header, sidebar, admin and error pages, `lg` in the footer. See
+"The Doxa Logo" below and `docs/brand.md`.
 
 ### The Doxa Face (signature component)
 A single hand-drawn illustrated character - a watch case drawn as a face (case, lugs,
@@ -283,6 +282,12 @@ crown), stroke-only in `currentColor` - used across empty and error states in th
 watch" pose real watch photography shoots for). This is the system's only illustration and
 its only permitted representational icon - no emoji, no stock icon set, ever substitutes
 for it.
+
+### The Doxa Logo
+A "D" drawn as a watch case (flat left side, round right side, crown at 3 o'clock, hands
+at 10:10) beside a geometric DOXA wordmark. One colour, `currentColor`, never on a
+rounded container. The mark is the favicon and app icon (paper on an ink square). Master
+files and rules live in `docs/brand.md`; never retype the wordmark as text.
 
 ### Motion
 - **Hover/focus feedback:** `transition-colors` for color/background-only changes,

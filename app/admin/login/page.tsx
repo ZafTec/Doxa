@@ -4,6 +4,7 @@ import { buttonVariants } from "@/app/components/ui/button";
 import { db } from "@/lib/server/db";
 import { setupAvailability } from "@/lib/server/auth/setup";
 import { LoginForm } from "./login-form";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,7 @@ export default async function AdminLoginPage({
   return (
     <div className="flex min-h-full flex-1 items-center justify-center bg-background px-6">
       <div className="w-full max-w-sm border border-border p-8">
-        <Eyebrow as="span" className="mb-1 block">
-          Doxa
-        </Eyebrow>
+        <DoxaLogo size="sm" className="mb-6" />
         <h1 className="mb-6 text-2xl font-semibold tracking-tight">Admin sign in</h1>
 
         {error === "sign_in_failed" && (

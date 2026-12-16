@@ -6,6 +6,7 @@ import { useUiStore } from "@/lib/store";
 import { ThemeToggle } from "./theme-toggle";
 import { CartButton } from "./cart-button";
 import { IconButton } from "./ui/icon-button";
+import { DoxaLogo } from "@/app/components/ui/doxa-logo";
 
 const navLinks = [
   { label: "Watches", href: "/" },
@@ -23,11 +24,8 @@ export function SiteHeader() {
           <IconButton onClick={toggleSidebar} aria-label="Open menu">
             <Menu className="size-5" />
           </IconButton>
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-[0.2em] text-foreground"
-          >
-            DOXA
+          <Link href="/" aria-label="Doxa home" className="text-foreground">
+            <DoxaLogo size="sm" />
           </Link>
         </div>
 
