@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { storeClientApi, type StoreSettingsDto } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
 import { minorToMajorString, parseMajorToMinor } from "@/lib/util/money";
 import { FormField, inputClassName, SubmitButton } from "@/app/admin/components/form-field";
 import { FormError, FormNotice } from "@/app/admin/components/form-error";
+import { focusFirstInvalid } from "@/app/components/ui/form-feedback";
+
+type FieldErrors = Partial<Record<"deliveryFee" | "freeDeliveryThreshold" | "contactEmail" | "lowStockThreshold", string>>;
 
 export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState({
     deliveryFee: minorToMajorString(settings.deliveryFee),
     freeDeliveryThreshold:
@@ -25,6 +29,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
     lowStockThreshold: String(settings.lowStockThreshold),
   });
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -37,13 +42,18 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
     setSaved(null);
     const deliveryFee = parseMajorToMinor(values.deliveryFee || "0");
     const threshold = values.freeDeliveryThreshold.trim() ? parseMajorToMinor(values.freeDeliveryThreshold) : null;
-    if (deliveryFee === null || (values.freeDeliveryThreshold.trim() && threshold === null)) {
-      setError("Enter amounts in birr, like 150 or 150.50");
-      return;
-    }
     const lowStockThreshold = Number(values.lowStockThreshold.trim() || "0");
-    if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 1000) {
-      setError("Low stock warning must be a whole number from 0 to 1000");
+    const found: FieldErrors = {};
+    if (deliveryFee === null) found.deliveryFee = "Enter an amount in birr, like 150 or 150.50";
+    if (values.freeDeliveryThreshold.trim() && threshold === null)
+      found.freeDeliveryThreshold = "Enter an amount in birr, like 1500, or leave it empty";
+    if (values.contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contactEmail.trim()))
+      found.contactEmail = "Check the email address";
+    if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 1000)
+      found.lowStockThreshold = "Use a whole number from 0 to 1000";
+    setFieldErrors(found);
+    if (Object.keys(found).length > 0 || deliveryFee === null) {
+      focusFirstInvalid(formRef.current);
       return;
     }
     setPending(true);
@@ -68,11 +78,11 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6">
       <FormError message={error} />
       <FormNotice message={saved} />
 
-      <FormField label="Delivery fee (birr)">
+      <FormField label="Delivery fee (birr)" error={fieldErrors.deliveryFee}>
         <input
           className={inputClassName + " tabular-nums"}
           inputMode="decimal"
@@ -80,7 +90,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
           onChange={(e) => set("deliveryFee", e.target.value)}
         />
       </FormField>
-      <FormField label="Free delivery from (birr, leave empty for never)">
+      <FormField label="Free delivery from (birr, leave empty for never)" error={fieldErrors.freeDeliveryThreshold}>
         <input
           className={inputClassName + " tabular-nums"}
           inputMode="decimal"
@@ -134,7 +144,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       <FormField label="Contact phone (optional)">
         <input className={inputClassName} value={values.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} />
       </FormField>
-      <FormField label="Contact email (optional)">
+      <FormField label="Contact email (optional)" error={fieldErrors.contactEmail}>
         <input
           type="email"
           className={inputClassName}
@@ -142,7 +152,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
           onChange={(e) => set("contactEmail", e.target.value)}
         />
       </FormField>
-      <FormField label="Low stock warning at (units per variant, 0 turns it off)">
+      <FormField label="Low stock warning at (units per variant, 0 turns it off)" error={fieldErrors.lowStockThreshold}>
         <input
           className={inputClassName + " tabular-nums"}
           inputMode="numeric"

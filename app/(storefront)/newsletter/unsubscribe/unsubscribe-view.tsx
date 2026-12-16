@@ -7,6 +7,9 @@ import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
 import { storeClientApi } from "@/lib/api/endpoints/store-client";
 import { ApiError } from "@/lib/api/errors";
+import { FieldError, FormAlert } from "@/app/components/ui/form-feedback";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type State = { kind: "idle" } | { kind: "working" } | { kind: "done"; email: string | null } | { kind: "error"; message: string };
 
@@ -19,6 +22,7 @@ type State = { kind: "idle" } | { kind: "working" } | { kind: "done"; email: str
 export function UnsubscribeView({ token }: { token: string | null }) {
   const [state, setState] = useState<State>(token ? { kind: "working" } : { kind: "idle" });
   const started = useRef(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token || started.current) return;
@@ -32,10 +36,17 @@ export function UnsubscribeView({ token }: { token: string | null }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    if (!EMAIL.test(email)) {
+      setEmailError(email ? "Check the email address" : "Enter the email you signed up with");
+      e.currentTarget.querySelector<HTMLInputElement>('input[name="email"]')?.focus();
+      return;
+    }
+    setEmailError(null);
     setState({ kind: "working" });
     try {
       await storeClientApi.unsubscribe({
-        email: String(form.get("email") ?? ""),
+        email,
         website: String(form.get("website") ?? "") || undefined,
       });
       setState({ kind: "done", email: null });
@@ -70,20 +81,30 @@ export function UnsubscribeView({ token }: { token: string | null }) {
           <p className="mb-8 text-sm leading-[1.55] text-muted-foreground">
             Enter the email you signed up with and we&rsquo;ll stop sending the newsletter.
           </p>
-          {state.kind === "error" && (
-            <p role="alert" className="mb-6 border border-border bg-muted px-4 py-3 text-sm">
-              {state.message}
-            </p>
-          )}
-          <form onSubmit={onSubmit} className="flex w-full gap-2">
+          {state.kind === "error" && <FormAlert className="mb-6" message={state.message} />}
+          <form onSubmit={onSubmit} noValidate className="space-y-2">
+            <div className="flex w-full gap-2">
             <label htmlFor="unsubscribe-email" className="sr-only">
               Email address
             </label>
-            <Input id="unsubscribe-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="h-12" />
+            <Input
+              id="unsubscribe-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="h-12"
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? "unsubscribe-email-error" : undefined}
+              onChange={() => emailError && setEmailError(null)}
+            />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             <Button type="submit" disabled={state.kind === "working"} className="shrink-0">
               Unsubscribe
             </Button>
+            </div>
+            <FieldError id="unsubscribe-email-error" message={emailError} />
           </form>
         </>
       )}

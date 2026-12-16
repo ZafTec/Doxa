@@ -2,11 +2,11 @@ import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 
 export const inputClassName =
-  "w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-40";
+  "w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent aria-invalid:border-danger aria-invalid:focus:border-danger disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Compact variant for inline controls (table-row selects, filter fields). */
 export const inputClassNameCompact =
-  "border border-border bg-background px-2 py-1 text-xs text-foreground outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-40";
+  "border border-border bg-background px-2 py-1 text-xs text-foreground outline-none transition-colors focus:border-accent aria-invalid:border-danger aria-invalid:focus:border-danger disabled:cursor-not-allowed disabled:opacity-40";
 
 export const Input = forwardRef<
   HTMLInputElement,

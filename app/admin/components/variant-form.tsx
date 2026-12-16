@@ -56,7 +56,7 @@ export function VariantForm({ itemId, variant }: { itemId: string; variant?: Var
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       <FormError message={formError} />
 
       <FormField label="Name shoppers see" error={errors.name?.message}>

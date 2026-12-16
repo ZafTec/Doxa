@@ -1,9 +1,10 @@
 import { inputClassName } from "@/app/components/ui/input";
-import { eyebrowClassName } from "@/app/components/ui/eyebrow";
 import { Button } from "@/app/components/ui/button";
+import { Field } from "@/app/components/ui/form-feedback";
 
 export { inputClassName };
 
+/** Admin label + control + red inline error; see app/components/ui/form-feedback.tsx. */
 export function FormField({
   label,
   error,
@@ -14,15 +15,9 @@ export function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-2">
-      <span className={"block " + eyebrowClassName}>{label}</span>
+    <Field label={label} error={error}>
       {children}
-      {error && (
-        <span className="block text-xs font-medium text-foreground underline decoration-2 underline-offset-2">
-          {error}
-        </span>
-      )}
-    </label>
+    </Field>
   );
 }
 

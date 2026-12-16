@@ -6,6 +6,7 @@ import { storeClientApi } from "@/lib/api/endpoints/store-client";
 import { buttonVariants } from "@/app/components/ui/button";
 import type { MessageStatus } from "@/lib/content/messages";
 import { ApiError } from "@/lib/api/errors";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 export function MessageActions({ id, status }: { id: string; status: MessageStatus }) {
   const router = useRouter();
@@ -48,7 +49,7 @@ export function MessageActions({ id, status }: { id: string; status: MessageStat
           Mark unread
         </button>
       )}
-      {error && <span className="text-xs underline decoration-2 underline-offset-2">{error}</span>}
+      <FieldError alert message={error} />
     </>
   );
 }

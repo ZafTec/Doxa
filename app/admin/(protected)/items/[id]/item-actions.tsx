@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { itemsClientApi } from "@/lib/api/endpoints/items-client";
 import { ApiError } from "@/lib/api/errors";
 import { ConfirmButton } from "@/app/admin/components/confirm-button";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 export function DeleteItemButton({ itemId }: { itemId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   return (
     <span className="flex items-center gap-3">
-      {error && <span className="text-xs underline decoration-2 underline-offset-2">{error}</span>}
+      <FieldError alert message={error} />
       <ConfirmButton
         label="Delete item"
         onConfirm={async () => {
@@ -33,7 +34,7 @@ export function DeleteVariantButton({ variantId }: { variantId: string }) {
   const [error, setError] = useState<string | null>(null);
   return (
     <span className="flex items-center gap-3">
-      {error && <span className="text-xs underline decoration-2 underline-offset-2">{error}</span>}
+      <FieldError alert message={error} />
       <ConfirmButton
         label="Delete"
         onConfirm={async () => {

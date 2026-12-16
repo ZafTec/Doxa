@@ -29,7 +29,7 @@ export function CategoryForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       {formError && (
         <p className="border border-border bg-muted px-4 py-3 text-sm">{formError}</p>
       )}

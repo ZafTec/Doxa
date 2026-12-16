@@ -12,6 +12,7 @@ import { badgeVariants } from "@/app/components/ui/badge";
 import { FormField, inputClassName } from "@/app/admin/components/form-field";
 import { FormError, FormNotice } from "@/app/admin/components/form-error";
 import { ConfirmButton } from "@/app/admin/components/confirm-button";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 export function PolicyForm({ policy }: { policy: PolicyDto }) {
   const router = useRouter();
@@ -68,7 +69,7 @@ export function PolicyForm({ policy }: { policy: PolicyDto }) {
         Status: <span className={badgeVariants({ variant: isDraft ? "outline" : "solid" })}>{isDraft ? "Draft" : "Published"}</span>
       </p>
 
-      <FormField label="Title">
+      <FormField label="Title" error={title.trim() ? undefined : "Add a title"}>
         <input className={inputClassName} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </FormField>
 
@@ -81,14 +82,19 @@ export function PolicyForm({ policy }: { policy: PolicyDto }) {
         </button>
       </div>
       {tab === "edit" ? (
+        <>
         <textarea
           aria-label="Policy text"
+          aria-invalid={body.trim() ? undefined : true}
+          aria-describedby={body.trim() ? undefined : "policy-body-error"}
           rows={24}
           className={inputClassName + " font-mono text-xs leading-relaxed"}
           value={body}
           maxLength={20_000}
           onChange={(e) => setBody(e.target.value)}
         />
+        <FieldError id="policy-body-error" message={body.trim() ? null : "Add the policy text"} />
+        </>
       ) : (
         <div className="border border-border p-6">
           <PolicyBody source={preview} />

@@ -111,7 +111,8 @@ and consistently (see Named Rules below), never decoratively.
 - Zero border-radius on every structural surface; radius is reserved for two narrow
   exceptions (icon affordances, circular swatches/avatars).
 - Containment is always a 1px border - there are no shadows anywhere in the system.
-- No semantic color: state is signaled through weight, underline, opacity, and fill only.
+- One semantic color only: danger red, for errors. Every other state is signaled through
+  weight, underline, opacity, and fill.
 - Wide-tracked uppercase micro-labels (`Eyebrow`) do the work color-coding would do
   elsewhere.
 - One illustrated signature (The Doxa Face) stands in for every icon/illustration need
@@ -122,7 +123,8 @@ and consistently (see Named Rules below), never decoratively.
 ## Colors
 
 A near-pure monochrome system: one ink that inverts between light and dark mode, and a
-tight grey scale around it. There is no second or third hue anywhere in the palette.
+tight grey scale around it. The one other hue is Danger, and it only ever means "this
+needs fixing".
 
 ### Primary
 - **Ink** (`#18181b` light mode / `#fafafa` dark mode, token `accent`): the system's only
@@ -144,15 +146,21 @@ tight grey scale around it. There is no second or third hue anywhere in the pale
 - **Paper Border** (`#e5e5e5` light / `#27272a` dark, token `border`): the single 1px
   containment device for every card, input, and divider in the system.
 
+### Danger
+- **Danger** (`#b42318` light / `#ff6b5e` dark, token `danger`): invalid field borders,
+  inline field errors and failed-action alerts. 6.5:1 on Paper in light mode, 7:1 in dark.
+- **Danger Muted** (`#fef3f2` light / `#2b1210` dark, token `danger-muted`): the fill of a
+  form-level error alert, with Danger text and a half-strength Danger border.
+
 ### Named Rules
 **The Ink Discipline Rule.** Ink (the accent) never appears as a large fill. It marks a
 single active/selected/primary element at a time - a filled button, a selected swatch, a
 solid badge, a focus outline. If a screen needs to signal more than one thing at once,
 reach for weight or a border, not a second use of Ink.
 
-**The No Hue Rule.** There is no red/green/amber anywhere in the system, including for
-form errors and destructive actions. Errors are `text-foreground underline decoration-2
-underline-offset-2`; disabled is `opacity-40`; selected is `border-accent` (plus
+**The One Hue Rule.** Danger red is the only hue, and only for errors (invalid fields,
+error messages, failed actions), always with an icon so meaning never rests on color
+alone. No green/amber, and destructive buttons stay monochrome. Disabled is `opacity-40`; selected is `border-accent` (plus
 `bg-accent text-accent-foreground` when it must read fully "on"). A genuinely new
 severity need is a design decision to raise explicitly, not a reach for `red-500`.
 
@@ -341,9 +349,9 @@ vocabulary before inventing a new one.
 - **Don't** add `shadow-*` utilities anywhere - depth is a border, never a shadow.
 - **Don't** add a radius to a structural surface (buttons, inputs, cards, chips, panels) -
   the only exceptions are small icon affordances and circular elements.
-- **Don't** reach for `red-500`/`green-500`/`amber-500` or any semantic hue for errors,
-  warnings, or success states - use weight/underline/opacity/fill instead, and raise a
-  genuinely new severity need as a design decision first.
+- **Don't** reach for `red-500`/`green-500`/`amber-500` or any other hue. Errors use the
+  `danger` token through `app/components/ui/form-feedback.tsx`; warnings and success use
+  weight/underline/opacity/fill, and a genuinely new severity need is a design decision first.
 - **Don't** drift toward gold-gradient "heritage luxury" styling or bright, rounded,
   playful DTC-ecommerce styling - the system sits deliberately between both.
 - **Don't** introduce a second illustration style, emoji, or stock icon set alongside The

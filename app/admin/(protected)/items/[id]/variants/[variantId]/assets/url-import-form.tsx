@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Link2 } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { inputClassName } from "@/app/components/ui/input";
+import { FieldError } from "@/app/components/ui/form-feedback";
 
 type PreviewState = "empty" | "checking" | "loaded" | "error";
 
@@ -78,6 +79,7 @@ export function UrlImportForm({
               handleConfirm();
             }
           }}
+          aria-invalid={state === "error" || undefined}
           className={inputClassName}
         />
         <Button
@@ -111,11 +113,14 @@ export function UrlImportForm({
               onError={() => setState("error")}
             />
           </div>
-          <p className="text-xs text-muted-foreground">
-            {state === "checking" && "Loading preview…"}
-            {state === "loaded" && "Looks good - confirm to save it to storage."}
-            {state === "error" && "Couldn't load an image from that URL."}
-          </p>
+          {state === "error" ? (
+            <FieldError alert message="Couldn't load an image from that URL." />
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {state === "checking" && "Loading preview…"}
+              {state === "loaded" && "Looks good - confirm to save it to storage."}
+            </p>
+          )}
         </motion.div>
       )}
     </div>
