@@ -10,6 +10,9 @@
   --border: #e5e5e5;
   --accent: #18181b;
   --accent-foreground: #fafafa;
+  /* Only for things that need fixing (form errors, failed actions). */
+  --danger: #b42318;
+  --danger-muted: #fef3f2;
 }
 
 .dark {
@@ -20,6 +23,8 @@
   --border: #27272a;
   --accent: #fafafa;
   --accent-foreground: #18181b;
+  --danger: #ff6b5e;
+  --danger-muted: #2b1210;
 }
 
 @theme inline {
@@ -30,6 +35,8 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
 
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Helvetica, Arial, sans-serif;
@@ -53,6 +60,10 @@ body {
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  /* An invalid field keeps its red even while focused. */
+  [aria-invalid="true"]:focus-visible {
+    outline-color: var(--danger);
   }
 }
 

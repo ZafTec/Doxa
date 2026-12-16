@@ -129,8 +129,9 @@ revoking access or changing a role takes effect on the admin's next request, and
 issued before `passwordChangedAt` are rejected. Never return `passwordHash`: API responses
 go through `toAdminUserDto`.
 
-- `app/admin/login` - email/password form, plus a plain link to `/api/auth/google` when Google is configured (full navigation, not axios - OAuth
-  needs a real browser redirect chain). That route sets a short-lived `oauth_state` cookie
+- `app/admin/login` - "Continue with Google" is the primary action when Google is configured (a plain link to `/api/auth/google`: full navigation, not axios - OAuth
+  needs a real browser redirect chain); email/password sits behind a "Sign in with email and password instead" toggle (`?method=password` opens it,
+  and it shows straight away when Google isn't configured). That route sets a short-lived `oauth_state` cookie
   the callback checks.
 - `app/admin/(protected)/layout.tsx` - the auth gate (`authApi.me()`); redirects to
   `/admin/login` when signed out. Must stay a sibling of (not a parent of)
@@ -174,6 +175,11 @@ Conventions:
 - `useZodForm(schema, options?)` in `lib/validation/use-zod-form.ts` - generic wrapper around `useForm` that wires `zodResolver` and defaults `mode: 'onTouched'`.
 - Shared schemas live in `lib/validation/schemas.ts`. Login/signup are gone (no auth in v1); address/checkout/payment schemas land when those flows do.
 - Zod v4 is in use - `ZodType<Output, Input>` ordering matters for resolver typing; do not change `useZodForm`'s generics without re-typechecking.
+- Errors look the same on every form, via `app/components/ui/form-feedback.tsx`: `Field` (label + one control + red inline error; it sets
+  `aria-invalid`/`aria-describedby` on the control, and `inputClassName` turns an invalid control's border red), `FieldError` (inline red
+  message, `alert` for row actions with no field), `FormAlert` (red box for a failed submit; takes focus) and `focusFirstInvalid(form)` after
+  a failed client-side check (react-hook-form forms already focus the first error). Admin `FormField`/`FormError` wrap these.
+- Forms use `noValidate` and show their own errors; don't rely on browser validation bubbles or on disabling the submit button for empty fields.
 
 ## Design language
 
@@ -194,14 +200,16 @@ never use `bg-[var(--background)]` arbitrary syntax.
   `dark` class on `<html>` is toggled by (a) an inline `<head>` script that runs
   pre-paint to avoid FOUC, and (b) `ThemeEffect` which reaffirms after hydration and
   subscribes to `prefers-color-scheme` when `theme === "system"`.
-- **No semantic color.** There is no red/green/amber anywhere in the system, including
-  for errors and destructive actions - deliberate, not an oversight. State is signaled
-  through weight, underline, opacity and fill, never hue: form errors are
-  `text-foreground underline decoration-2 underline-offset-2`; disabled is
+- **One semantic color: danger red, for errors only.** Tokens `danger` / `danger-muted`
+  (AA contrast in both themes). It marks things that need fixing: invalid fields, form
+  error messages, a failed action (decided Dec 2026: errors must read as errors at a
+  glance). Use it only through `form-feedback.tsx`; there is still no green/amber, and
+  destructive buttons stay monochrome. Everything else is signaled through weight,
+  underline, opacity and fill, never hue: disabled is
   `opacity-40 cursor-not-allowed`; a selected/active state is `border-accent` (plus
   `bg-accent text-accent-foreground` when it must read as "on"). If a future page
   genuinely needs a severity color (e.g. a live inventory alert), raise it as a design
-  decision first rather than reaching for `red-500`.
+  decision first rather than reaching for another hue.
 - **Typography:** primary is **Mona Sans** loaded via `next/font/google` (`Mona_Sans`)
   and exposed as `--font-sans`. Mono is **Geist Mono** as `--font-mono`. The Tailwind
   `--font-sans` / `--font-mono` chains add a professional system-UI fallback
