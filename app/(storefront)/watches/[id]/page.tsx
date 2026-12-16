@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     : [];
 
   return (
-    <main className="mx-auto max-w-[1440px] px-6 pt-12 pb-24 md:px-12 lg:px-20">
+    <div className="mx-auto w-full max-w-[1440px] px-6 pt-12 pb-24 md:px-12 lg:px-20">
       <JsonLd data={[productJsonLd(details, path), breadcrumbJsonLd(crumbs, path)]} />
 
       <Breadcrumbs crumbs={crumbs} />
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           <RelatedWatches brand={details.brand} excludeId={id} />
         </ViewTransition>
       </Suspense>
-    </main>
+    </div>
   );
 }
 

@@ -127,7 +127,7 @@ export default async function HomePage({
       <HeroBand />
       <FilterControls brands={brandOptions} categories={categoryOptions} />
       <FilterBar filters={filters} resultLabel={resultLabel} />
-      <section className="mx-auto max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
+      <section className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
         <GridTransition viewKey={[q ?? "", brand?.join(",") ?? "", category?.join(",") ?? "", currentPage].join("|")}>
           <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
         </GridTransition>

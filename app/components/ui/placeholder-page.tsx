@@ -23,7 +23,7 @@ export function PlaceholderPage({
   cta?: { label: string; href: string };
 }) {
   return (
-    <main className="mx-auto flex max-w-[640px] flex-col items-center px-6 py-32 text-center">
+    <div className="mx-auto flex max-w-[640px] flex-col items-center px-6 py-32 text-center">
       <DoxaAvatar mood={mood} className="mb-10 size-24 text-muted-foreground" />
       <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
       <h1 className="mb-4 text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
@@ -31,6 +31,6 @@ export function PlaceholderPage({
       <Link href={cta.href} className={buttonVariants({ size: "md" })}>
         {cta.label}
       </Link>
-    </main>
+    </div>
   );
 }

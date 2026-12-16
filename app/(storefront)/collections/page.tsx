@@ -37,7 +37,7 @@ export default async function CollectionsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
+    <div className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
       <Eyebrow className="mb-3">Collections</Eyebrow>
       <h1 className="mb-12 text-3xl font-semibold tracking-tight">Shop by style.</h1>
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -62,6 +62,6 @@ export default async function CollectionsPage() {
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

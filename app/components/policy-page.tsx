@@ -24,7 +24,7 @@ export async function PolicyPage({
   const body = fillPolicyTokens(policy.body, settings);
 
   return (
-    <main className="mx-auto w-full max-w-[720px] px-6 py-20 md:px-12">
+    <div className="mx-auto w-full max-w-[720px] px-6 py-20 md:px-12">
       <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
       <h1 className="mb-2 text-3xl font-semibold tracking-tight">{policy.title}</h1>
       <p className="mb-10 text-xs text-muted-foreground">
@@ -34,6 +34,6 @@ export async function PolicyPage({
       </p>
       {children && <div className="mb-12">{children}</div>}
       <PolicyBody source={body} />
-    </main>
+    </div>
   );
 }
