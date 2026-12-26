@@ -23,6 +23,12 @@ export const assetsClientApi = {
   remove: (assetId: string) => api.delete<{ message: string }>(`/asset/${assetId}`),
 };
 
+/** SHA-256 of a file as hex, used to refuse the same photo twice. */
+export async function hashFile(file: Blob): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export type UploadProgress = {
   loaded: number;
   total: number;

@@ -1,4 +1,7 @@
+import { stockToneClass } from "@/lib/util/stock";
 import Link from "next/link";
+import { Boxes, ChevronRight, Plus, ShoppingBag } from "lucide-react";
+import { buttonVariants } from "@/app/components/ui/button";
 import { authApi } from "@/lib/api/endpoints/auth";
 import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
 import { DASHBOARD_RANGES, RANGE_LABELS, parseRange } from "@/lib/server/dashboard/range";
@@ -33,7 +36,7 @@ function Change({ kpi, period }: { kpi: Kpi; period: string }) {
 export default async function AdminDashboardPage({ searchParams }: { searchParams: SearchParams }) {
   const { range: rangeParam } = await searchParams;
   const range = parseRange(typeof rangeParam === "string" ? rangeParam : undefined);
-  const [admin, d] = await Promise.all([authApi.me(), storeAdminApi.dashboard(range)]);
+  const [admin, d, bands] = await Promise.all([authApi.me(), storeAdminApi.dashboard(range), storeAdminApi.settings()]);
   const period = RANGE_LABELS[range];
 
   const kpis = [
@@ -59,22 +62,53 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Hi {firstName}</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {attention.some((a) => a.value > 0) ? "Here is what needs you today." : "Nothing is waiting on you right now."}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href="/admin/items/new" className={buttonVariants({ size: "md" })}>
+            <Plus className="size-4" aria-hidden /> Add a product
+          </Link>
+          <Link href="/admin/inventory" className={buttonVariants({ variant: "secondary", size: "md" })}>
+            <Boxes className="size-4" aria-hidden /> Update stock
+          </Link>
+          <Link href="/admin/orders" className={buttonVariants({ variant: "secondary", size: "md" })}>
+            <ShoppingBag className="size-4" aria-hidden /> See orders
+          </Link>
+        </div>
+      </div>
+
+      {/* Right now, whatever the range */}
+      <div className="grid gap-px border border-border bg-border lg:grid-cols-3">
+        {attention.map((a) => (
+          <Link key={a.label} href={a.href} className="flex min-h-24 items-center gap-4 bg-background px-5 py-4 transition-colors hover:bg-muted">
+            <span className={"text-4xl font-semibold tabular-nums " + (a.value === 0 ? "text-muted-foreground" : "")}>{a.value}</span>
+            <span className="flex-1 text-sm font-medium">
+              {a.label}
+              {a.note && <span className="block text-xs font-normal text-muted-foreground">{a.note}</span>}
+            </span>
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+          </Link>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-8">
         <div>
-          <h1 className="mb-1 text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="text-sm text-muted-foreground">
-            Hi {firstName}. Sales count every order that wasn&apos;t cancelled, in Addis Ababa time.
-          </p>
+          <h2 className="text-xl font-semibold tracking-tight">How the store is doing</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Cancelled orders are left out. Addis Ababa time.</p>
         </div>
         <nav aria-label="Date range" className="flex border border-border">
           {DASHBOARD_RANGES.map((r) => (
             <Link
               key={r}
               href={r === "30d" ? "/admin" : `/admin?range=${r}`}
+              scroll={false}
               aria-current={r === range ? "page" : undefined}
               className={
                 eyebrowBaseClassName +
-                " px-3 py-2 transition-colors " +
+                " flex min-h-11 items-center px-4 transition-colors " +
                 (r === range ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")
               }
             >
@@ -97,19 +131,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         ))}
       </div>
 
-      {/* Right now, whatever the range */}
-      <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
-        {attention.map((a) => (
-          <Link key={a.label} href={a.href} className="flex items-baseline justify-between gap-4 bg-background px-5 py-4 transition-colors hover:bg-muted">
-            <span className="text-sm">
-              {a.label}
-              {a.note && <span className="block text-xs text-muted-foreground">{a.note}</span>}
-            </span>
-            <span className={"text-xl font-semibold tabular-nums " + (a.value === 0 ? "text-muted-foreground" : "")}>{a.value}</span>
-          </Link>
-        ))}
-      </div>
-
       <section className={cardClassName + " space-y-6"}>
         <div className="flex items-baseline justify-between gap-4">
           <Eyebrow as="h2">Sales · last {period}</Eyebrow>
@@ -118,7 +139,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <BarChart points={d.salesSeries} format="money" title={`Sales per ${d.unit}, last ${period}`} emptyText="No sales in this period yet" height={220} />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={cardClassName + " space-y-6"}>
           <div className="flex items-baseline justify-between gap-4">
             <Eyebrow as="h2">Orders · last {period}</Eyebrow>
@@ -162,7 +183,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </section>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={cardClassName + " space-y-3"}>
           <div className="flex items-baseline justify-between gap-4">
             <Eyebrow as="h2">Running low</Eyebrow>
@@ -179,7 +200,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   <Link href={`/admin/items/${v.itemId}/variants/${v.variantId}/edit`} className="min-w-0 truncate underline-offset-4 hover:underline">
                     {v.brand} · {v.name} · {v.color}
                   </Link>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{v.stock <= 0 ? "Sold out" : `${v.stock} left`}</span>
+                  <span className={`shrink-0 font-medium tabular-nums ${stockToneClass(v.stock, bands) ?? "text-muted-foreground"}`}>{v.stock <= 0 ? "Sold out" : `${v.stock} left`}</span>
                 </li>
               ))}
             </ul>

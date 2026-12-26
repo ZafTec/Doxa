@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
   --muted: #f4f4f5;
@@ -13,9 +14,12 @@
   /* Only for things that need fixing (form errors, failed actions). */
   --danger: #b42318;
   --danger-muted: #fef3f2;
+  --stock-orange: #b45309;
+  --stock-yellow: #856a00;
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0a0a0a;
   --foreground: #ededed;
   --muted: #18181b;
@@ -25,6 +29,8 @@
   --accent-foreground: #18181b;
   --danger: #ff6b5e;
   --danger-muted: #2b1210;
+  --stock-orange: #ff9f45;
+  --stock-yellow: #f5d547;
 }
 
 @theme inline {
@@ -37,6 +43,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-danger-muted: var(--danger-muted);
+  --color-stock-orange: var(--stock-orange);
+  --color-stock-yellow: var(--stock-yellow);
 
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Helvetica, Arial, sans-serif;
@@ -314,5 +322,54 @@ body {
     animation: none;
     transform: scaleX(1);
     opacity: 0.4;
+  }
+}
+
+/* Checkboxes and radios are drawn from the tokens, so both themes match. */
+@layer base {
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--muted-foreground);
+    background: var(--background);
+    cursor: pointer;
+  }
+  input[type="radio"] {
+    border-radius: 9999px;
+  }
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.6rem;
+    margin-top: -0.12rem;
+    border: solid var(--accent-foreground);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  input[type="radio"]:checked::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: var(--accent-foreground);
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  input[type="range"],
+  progress {
+    accent-color: var(--accent);
   }
 }

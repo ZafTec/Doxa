@@ -11,7 +11,7 @@ import { FormError, FormNotice } from "@/app/admin/components/form-error";
 import { focusFirstInvalid } from "@/app/components/ui/form-feedback";
 import { textLinkClassName } from "@/app/components/ui/text-link";
 
-type FieldErrors = Partial<Record<"deliveryFee" | "freeDeliveryThreshold" | "contactEmail" | "lowStockThreshold", string>>;
+type FieldErrors = Partial<Record<"deliveryFee" | "freeDeliveryThreshold" | "contactEmail" | "lowStockThreshold" | "stockYellowBelow", string>>;
 
 export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
   const router = useRouter();
@@ -28,6 +28,9 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
     contactPhone: settings.contactPhone ?? "",
     contactEmail: settings.contactEmail ?? "",
     lowStockThreshold: String(settings.lowStockThreshold),
+    stockRedBelow: String(settings.stockRedBelow),
+    stockOrangeBelow: String(settings.stockOrangeBelow),
+    stockYellowBelow: String(settings.stockYellowBelow),
   });
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -52,6 +55,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       found.contactEmail = "Check the email address";
     if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 1000)
       found.lowStockThreshold = "Use a whole number from 0 to 1000";
+    const bands = [values.stockRedBelow, values.stockOrangeBelow, values.stockYellowBelow].map((v) => Number(v.trim() || "0"));
+    const [stockRedBelow, stockOrangeBelow, stockYellowBelow] = bands;
+    if (bands.some((n) => !Number.isInteger(n) || n < 0 || n > 1000) || stockRedBelow > stockOrangeBelow || stockOrangeBelow > stockYellowBelow)
+      found.stockYellowBelow = "Use whole numbers up to 1000 that go up: red, then orange, then yellow";
     setFieldErrors(found);
     if (Object.keys(found).length > 0 || deliveryFee === null) {
       focusFirstInvalid(formRef.current);
@@ -68,6 +75,9 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         contactPhone: values.contactPhone || null,
         contactEmail: values.contactEmail || null,
         lowStockThreshold,
+        stockRedBelow,
+        stockOrangeBelow,
+        stockYellowBelow,
       });
       setSaved("Settings saved. The storefront shows them within a few seconds.");
       router.refresh();
@@ -83,6 +93,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       <FormError message={error} />
       <FormNotice message={saved} />
 
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Delivery</h2>
+        <p className="text-sm text-muted-foreground">What it costs and where you deliver.</p>
+      </div>
       <FormField label="Delivery fee (birr)" error={fieldErrors.deliveryFee}>
         <input
           className={inputClassName + " tabular-nums"}
@@ -111,21 +125,25 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         />
       </FormField>
 
-      <fieldset className="space-y-3">
-        <legend className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          Payment methods
-        </legend>
-        <label className="flex items-center gap-2 text-sm">
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Payment</h2>
+        <p className="text-sm text-muted-foreground">How shoppers can pay.</p>
+      </div>
+      <fieldset className="space-y-1">
+        <legend className="sr-only">Payment methods</legend>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
+            className="size-5"
             checked={values.cashOnDeliveryEnabled}
             onChange={(e) => set("cashOnDeliveryEnabled", e.target.checked)}
           />
           Pay on delivery
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
+            className="size-5"
             checked={values.bankTransferEnabled}
             onChange={(e) => set("bankTransferEnabled", e.target.checked)}
           />
@@ -142,6 +160,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         />
       </FormField>
 
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
+        <p className="text-sm text-muted-foreground">Shown to shoppers who need help.</p>
+      </div>
       <FormField label="Contact phone (optional)">
         <input className={inputClassName} value={values.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} />
       </FormField>
@@ -153,6 +175,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
           onChange={(e) => set("contactEmail", e.target.value)}
         />
       </FormField>
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Stock warning</h2>
+        <p className="text-sm text-muted-foreground">When to tell you a watch is running out.</p>
+      </div>
       <FormField label="Low stock warning at (units per variant, 0 turns it off)" error={fieldErrors.lowStockThreshold}>
         <input
           className={inputClassName + " tabular-nums"}
@@ -170,7 +196,32 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         .
       </p>
 
-      <SubmitButton pending={pending}>Save settings</SubmitButton>
+      <fieldset>
+        <legend className="text-sm font-medium">Stock colours</legend>
+        <p className="text-xs text-muted-foreground">A count below a number takes that colour. 0 turns a colour off.</p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ["stockRedBelow", "Red below", "text-danger!"],
+              ["stockOrangeBelow", "Orange below", "text-stock-orange!"],
+              ["stockYellowBelow", "Yellow below", "text-stock-yellow!"],
+            ] as const
+          ).map(([key, label, tone]) => (
+            <FormField key={key} label={label} error={key === "stockYellowBelow" ? fieldErrors.stockYellowBelow : undefined}>
+              <input
+                className={`${inputClassName} tabular-nums font-semibold ${tone}`}
+                inputMode="numeric"
+                value={values[key]}
+                onChange={(e) => set(key, e.target.value)}
+              />
+            </FormField>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="sticky bottom-0 border-t border-border bg-background py-4">
+        <SubmitButton pending={pending}>Save settings</SubmitButton>
+      </div>
     </form>
   );
 }

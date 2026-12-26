@@ -25,7 +25,7 @@ export default async function AdminLoginPage({
     <div className="flex min-h-full flex-1 items-center justify-center bg-background px-6">
       <div className="w-full max-w-sm border border-border p-8">
         <DoxaLogo size="sm" className="mb-6" />
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight">Admin sign in</h1>
+        <h1 className="mb-2 text-2xl font-semibold tracking-tight">Sign in to your store</h1>
         <p className="mb-6 text-sm text-muted-foreground">
           {googleEnabled ? "Use the Google account your admin added." : "Sign in with your admin email and password."}
         </p>

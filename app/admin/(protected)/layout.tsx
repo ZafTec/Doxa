@@ -19,10 +19,16 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
-  const unreadMessages = await storeAdminApi.unreadMessages().catch(() => 0);
+  const [unreadMessages, pendingOrders] = await Promise.all([
+    storeAdminApi.unreadMessages().catch(() => 0),
+    storeAdminApi
+      .orders({ status: "PENDING", page: 1 })
+      .then((r) => r.totalCount)
+      .catch(() => 0),
+  ]);
 
   return (
-    <AdminShell admin={admin} unreadMessages={unreadMessages}>
+    <AdminShell admin={admin} unreadMessages={unreadMessages} pendingOrders={pendingOrders}>
       {children}
     </AdminShell>
   );

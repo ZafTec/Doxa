@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { stockLabel, stockLevel, totalStock } from "./stock";
+import { DEFAULT_STOCK_BANDS, stockLabel, stockLevel, stockToneClass, totalStock } from "./stock";
 
 describe("stockLevel", () => {
   test("sold out at zero or below", () => {
@@ -29,4 +29,22 @@ describe("stockLabel", () => {
 
 test("totalStock ignores negatives", () => {
   expect(totalStock([{ stockQuantity: 2 }, { stockQuantity: -1 }, { stockQuantity: 3 }])).toBe(5);
+});
+
+describe("stockToneClass", () => {
+  test("red, orange, yellow, then nothing", () => {
+    const tone = (n: number) => stockToneClass(n, DEFAULT_STOCK_BANDS);
+    expect([tone(0), tone(2), tone(3), tone(9), tone(10), tone(14), tone(15)]).toEqual([
+      "text-danger!",
+      "text-danger!",
+      "text-stock-orange!",
+      "text-stock-orange!",
+      "text-stock-yellow!",
+      "text-stock-yellow!",
+      undefined,
+    ]);
+  });
+  test("0 turns every band off", () => {
+    expect(stockToneClass(0, { stockRedBelow: 0, stockOrangeBelow: 0, stockYellowBelow: 0 })).toBeUndefined();
+  });
 });

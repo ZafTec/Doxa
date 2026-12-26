@@ -26,13 +26,13 @@ export function LogoutButton() {
       onClick={handleLogout}
       disabled={pending}
       className={
-        "flex items-center gap-2 " +
+        "flex min-h-11 items-center gap-2 whitespace-nowrap " +
         eyebrowBaseClassName +
         " text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
       }
     >
       <LogOut className="size-3.5" />
-      Log out
+      <span className="sr-only sm:not-sr-only">Log out</span>
     </button>
   );
 }

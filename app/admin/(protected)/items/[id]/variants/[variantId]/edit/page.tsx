@@ -23,11 +23,11 @@ export default async function EditVariantPage({
       >
         ← {item.brand}
       </Link>
-      <h1 className="mb-1 text-2xl font-semibold tracking-tight">Edit variant</h1>
+      <h1 className="mb-1 text-2xl font-semibold tracking-tight">Price, stock and text</h1>
       <p className="mb-8 text-sm text-muted-foreground">
         {variant.name} ·{" "}
         <Link href={`/admin/items/${id}/variants/${variantId}/assets`} className={textLinkClassName}>
-          Manage images
+          Manage photos
         </Link>
       </p>
       <VariantForm itemId={id} variant={{ ...variant }} />

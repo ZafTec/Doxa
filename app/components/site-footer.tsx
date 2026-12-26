@@ -61,9 +61,9 @@ export function SiteFooter() {
         <div className="mb-16 grid grid-cols-2 gap-12 md:grid-cols-5">
           {columns.map((col) => (
             <div key={col.label}>
-              <h4 className="mb-6 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <h3 className="mb-6 text-[11px] font-bold uppercase tracking-[0.12em]">
                 {col.label}
-              </h4>
+              </h3>
               <ul className="space-y-4">
                 {col.links.map((link) => (
                   <li key={link.label}>

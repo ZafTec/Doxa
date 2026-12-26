@@ -9,6 +9,7 @@ import { fetchGoogleProfile } from "@/lib/server/auth/google";
 import { validateGoogleAdmin } from "@/lib/server/auth/service";
 import { issueToken } from "@/lib/server/auth/token";
 import { db } from "@/lib/server/db";
+import { recordAudit } from "@/lib/server/audit/service";
 
 export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl;
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
     const admin = await validateGoogleAdmin(db(), profile);
     if (!admin) return fail("not_authorized");
 
+    await recordAudit(db(), admin, "auth.signin", "Signed in with Google");
     const response = NextResponse.redirect(new URL("/admin", origin));
     response.cookies.set(ACCESS_TOKEN_COOKIE, await issueToken(admin), accessTokenCookieOptions());
     response.cookies.set(OAUTH_STATE_COOKIE, "", { ...oauthStateCookieOptions(), maxAge: 0 });

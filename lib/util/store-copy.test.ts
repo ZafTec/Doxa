@@ -13,6 +13,9 @@ const base: StoreSettingsDto = {
   contactPhone: null,
   contactEmail: null,
   lowStockThreshold: 3,
+  stockRedBelow: 3,
+  stockOrangeBelow: 10,
+  stockYellowBelow: 15,
 };
 
 describe("storefront copy from settings", () => {

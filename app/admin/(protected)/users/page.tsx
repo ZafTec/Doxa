@@ -1,40 +1,30 @@
 import Link from "next/link";
 import { adminUsersApi } from "@/lib/api/endpoints/admin-users";
 import { authApi } from "@/lib/api/endpoints/auth";
-import { ApiError } from "@/lib/api";
+import { PageHeader } from "@/app/admin/components/page-header";
 import { AdminUserRowActions } from "./admin-user-row-actions";
 import { buttonVariants } from "@/app/components/ui/button";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 
 export default async function AdminUsersPage() {
-  let admins;
-  let currentAdmin;
-  try {
-    [admins, currentAdmin] = await Promise.all([
-      adminUsersApi.list(),
-      authApi.me(),
-    ]);
-  } catch (err) {
-    const status = ApiError.fromUnknown(err).status;
-    if (status === 403) {
-      return (
-        <p className="text-sm text-muted-foreground">
-          Only Super Admins can manage the admin allowlist.
-        </p>
-      );
-    }
-    throw err;
-  }
+  const [admins, currentAdmin] = await Promise.all([adminUsersApi.list(), authApi.me()]);
+  const canManage = currentAdmin.role === "SUPER_ADMIN";
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Admin users</h1>
-        <Link href="/admin/users/new" className={buttonVariants({ size: "xs" })}>
-          Add admin
-        </Link>
-      </div>
+      <PageHeader
+        title="Team"
+        help={canManage ? "Who can sign in here, and what they can do." : "The people you work with here."}
+        action={
+          canManage && (
+            <Link href="/admin/users/new" className={buttonVariants({ size: "md" })}>
+              Add a team member
+            </Link>
+          )
+        }
+      />
 
+      <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
         <thead>
           <Eyebrow as="tr" className="border-b border-border text-left">
@@ -61,12 +51,13 @@ export default async function AdminUsersPage() {
                 {admin.lastLoginAt ? new Date(admin.lastLoginAt).toLocaleDateString() : "Never"}
               </td>
               <td className="py-3 pr-4 text-right">
-                <AdminUserRowActions admin={admin} isSelf={admin.id === currentAdmin.id} />
+                {canManage && <AdminUserRowActions admin={admin} isSelf={admin.id === currentAdmin.id} />}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

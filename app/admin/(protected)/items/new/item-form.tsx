@@ -72,7 +72,7 @@ export function ItemForm({ categories, item }: { categories: Category[]; item?: 
         />
       </FormField>
 
-      <SubmitButton pending={isSubmitting}>{item ? "Save item" : "Create item"}</SubmitButton>
+      <SubmitButton pending={isSubmitting}>{item ? "Save details" : "Create product"}</SubmitButton>
     </form>
   );
 }

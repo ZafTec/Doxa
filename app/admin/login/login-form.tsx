@@ -69,6 +69,7 @@ export function SignInOptions({
 
 export function LoginForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const router = useRouter();
+  const [reveal, setReveal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -96,12 +97,16 @@ export function LoginForm({ autoFocus = false }: { autoFocus?: boolean }) {
           type="email"
           autoComplete="username"
           autoFocus={autoFocus}
-          className={inputClassName}
+          className={inputClassName + " h-11"}
         />
       </FormField>
       <FormField label="Password" error={errors.password?.message}>
-        <input {...register("password")} type="password" autoComplete="current-password" className={inputClassName} />
+        <input {...register("password")} type={reveal ? "text" : "password"} autoComplete="current-password" className={inputClassName + " h-11"} />
       </FormField>
+      <label className="!mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+        <input type="checkbox" className="size-4" checked={reveal} onChange={(e) => setReveal(e.target.checked)} />
+        Show password
+      </label>
       <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>

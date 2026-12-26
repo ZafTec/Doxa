@@ -12,8 +12,10 @@ function buildService(overrides: Partial<Pick<AssetServiceDeps, "fetch" | "looku
     asset: {
       count: mock(),
       upsert: mock(),
+      findFirst: mock(),
+      update: mock(),
       findUnique: mock(),
-      findMany: mock(),
+      findMany: mock().mockResolvedValue([]),
       delete: mock(),
     },
   };
@@ -79,6 +81,33 @@ describe("asset service", () => {
       expect(ticket.key.startsWith(`item-variants/${VARIANT_ID}/`)).toBe(true);
       expect(ticket.headers).toEqual({ "Content-Type": "image/jpeg" });
       expect(storage.presignPut).toHaveBeenCalledWith(ticket.key, "image/jpeg", ticket.expiresIn);
+    });
+  });
+
+  describe("duplicate photos", () => {
+    const hash = "a".repeat(64);
+
+    it("refuses a file the variant already has", async () => {
+      const { service, prisma, storage } = buildService();
+      prisma.itemVariant.findUnique.mockResolvedValue({ id: VARIANT_ID });
+      prisma.asset.count.mockResolvedValue(1);
+      prisma.asset.findFirst.mockResolvedValue({ key: "other" });
+
+      await expectStatus(service.presignUpload({ ...presignDto, sha256: hash }), 409);
+      expect(storage.presignPut).not.toHaveBeenCalled();
+    });
+
+    it("finds a copy among photos saved without a hash", async () => {
+      const bytes = new TextEncoder().encode("same photo");
+      const { service, prisma } = buildService({ fetch: (async () => new Response(bytes)) as unknown as typeof fetch });
+      prisma.itemVariant.findUnique.mockResolvedValue({ id: VARIANT_ID });
+      prisma.asset.count.mockResolvedValue(1);
+      prisma.asset.findFirst.mockResolvedValue(null);
+      prisma.asset.findMany.mockResolvedValue([{ id: "1", key: "old", url: "https://assets.example.com/old" }]);
+      prisma.asset.update.mockResolvedValue({});
+      const sha256 = new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
+
+      await expectStatus(service.presignUpload({ ...presignDto, sha256 }), 409);
     });
   });
 

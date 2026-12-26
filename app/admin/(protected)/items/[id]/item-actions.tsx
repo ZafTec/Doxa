@@ -14,7 +14,7 @@ export function DeleteItemButton({ itemId }: { itemId: string }) {
     <span className="flex items-center gap-3">
       <FieldError alert message={error} />
       <ConfirmButton
-        label="Delete item"
+        label="Delete product"
         onConfirm={async () => {
           try {
             await itemsClientApi.remove(itemId);

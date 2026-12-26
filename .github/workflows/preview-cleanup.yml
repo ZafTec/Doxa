@@ -1,0 +1,31 @@
+name: Preview cleanup
+
+# Each preview deployment gets its own database branch, and the plan caps how many
+# can exist. Delete it when the pull request closes, merged or not.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  database-branch:
+    name: Delete preview database branch
+    # Forks get no secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - name: Warn when not configured
+        if: env.NEON_API_KEY == '' || env.NEON_PROJECT_ID == ''
+        run: echo "::warning::Set the NEON_API_KEY and NEON_PROJECT_ID secrets to delete preview database branches."
+
+      - name: Delete the branch
+        if: env.NEON_API_KEY != '' && env.NEON_PROJECT_ID != ''
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ env.NEON_PROJECT_ID }}
+          branch: preview/${{ github.head_ref }}
+          api_key: ${{ env.NEON_API_KEY }}

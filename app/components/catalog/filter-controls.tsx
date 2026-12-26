@@ -62,7 +62,7 @@ export function FilterControls({ brands, categories }: FilterControlsProps) {
         </div>
         <form
           role="search"
-          className="flex items-center border border-border"
+          className="flex items-center border border-border has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent"
           onSubmit={(e) => {
             e.preventDefault();
             const value = String(new FormData(e.currentTarget).get("q") ?? "").trim();
@@ -81,9 +81,9 @@ export function FilterControls({ brands, categories }: FilterControlsProps) {
             defaultValue={sp.get("q") ?? ""}
             placeholder="Search watches"
             aria-label="Search watches"
-            className="h-9 w-44 bg-transparent px-3 text-sm outline-none sm:w-56"
+            className="h-11 w-44 bg-transparent px-3 text-sm outline-none sm:w-56"
           />
-          <button type="submit" aria-label="Search" className="flex h-9 w-9 items-center justify-center border-l border-border hover:bg-muted">
+          <button type="submit" aria-label="Search" className="flex size-11 items-center justify-center border-l border-border hover:bg-muted">
             <Search className="size-4" />
           </button>
         </form>
@@ -142,7 +142,7 @@ function MultiSelectMenu({
         aria-expanded={open}
         className={badgeVariants({
           variant: selected.length > 0 ? "solid" : "outline",
-          className: "gap-2 active:scale-[0.97] " + (selected.length === 0 ? "hover:bg-muted" : ""),
+          className: "min-h-11 gap-2 active:scale-[0.97] " + (selected.length === 0 ? "hover:bg-muted" : ""),
         })}
       >
         {summary}

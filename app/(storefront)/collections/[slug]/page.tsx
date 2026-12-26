@@ -112,7 +112,7 @@ async function CollectionGrid({
         })}
       />
       <GridTransition viewKey={String(currentPage)}>
-        <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+        <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} stockBands={settings ?? undefined} />
       </GridTransition>
       <div className="pt-16">
         <Pagination

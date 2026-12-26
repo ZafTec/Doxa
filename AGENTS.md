@@ -144,6 +144,15 @@ go through `toAdminUserDto`.
   NOT in the shared `lib/api` barrel. Mutations from the browser: `*-client.ts` siblings
   using `lib/api/client.ts`.
 
+## Activity log and who sees what
+
+- Every admin write route and sign-in calls `recordAudit()` (`lib/server/audit/service.ts`)
+  after the change. Add it to any new write route. The log is at `/admin/activity`.
+- Visibility cascades: a `SUPER_ADMIN` sees everything; everyone below never sees super
+  admins. That covers log entries (`auditVisibility`), the Team list (`listAdminUsers`) and
+  the "who" on order history, stock history and messages (`lib/server/audit/reads.ts`).
+  Read those through `reads.ts`, not the services, in anything an admin sees.
+
 ## Catalog data model (web view)
 
 Backend models are `Item`, `ItemVariant`, `Category` (see `prisma/schema.prisma`). **`Item` is a wrapper; `ItemVariant` is the product the shopper picks** (color, stock, price, content, and assets). The web mirrors the backend's explicit response DTOs in `lib/api/endpoints/types.ts`.
@@ -204,7 +213,9 @@ never use `bg-[var(--background)]` arbitrary syntax.
   (AA contrast in both themes). It marks things that need fixing: invalid fields, form
   error messages, a failed action (decided Dec 2026: errors must read as errors at a
   glance). Use it only through `form-feedback.tsx`; there is still no green/amber, and
-  destructive buttons stay monochrome. Everything else is signaled through weight,
+  destructive buttons stay monochrome. The one other use of colour is stock counts (decided
+  Dec 2026): red, `stock-orange` and `stock-yellow` through `stockToneClass()` in
+  `lib/util/stock.ts`, limits set in Store settings, always next to the number or words. Everything else is signaled through weight,
   underline, opacity and fill, never hue: disabled is
   `opacity-40 cursor-not-allowed`; a selected/active state is `border-accent` (plus
   `bg-accent text-accent-foreground` when it must read as "on"). If a future page

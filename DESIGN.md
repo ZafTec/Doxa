@@ -292,6 +292,17 @@ an active-state underline. The logo is drawn, not typeset: `DoxaLogo` (mark plus
 watch-case D, then OXA) at `sm` in the header, sidebar, admin and error pages, `lg` in the footer. See
 "The Doxa Logo" below and `docs/brand.md`.
 
+### The Price Ticket (signature component)
+Watch, delivery and total as a three-line ledger under a single ink rule
+(`app/components/price-ticket.tsx`). The total is the largest number on the screen and its
+digits turn like a date wheel when it changes (`ui/rolling-price.tsx`, 380ms, swaps
+instantly under reduced motion). The fee comes from Store settings through
+`lib/util/delivery.ts`, the same rule checkout charges with; never type an amount. It
+leads the home hero, where picking a watch changes photo, name and total together, and
+sits above "Add to bag" on the product page.
+
+Product photography fills its square (`object-cover`), with no inner padding.
+
 ### The Doxa Face (signature component)
 A single hand-drawn illustrated character - a watch case drawn as a face (case, lugs,
 crown), stroke-only in `currentColor` - used across empty and error states in three moods

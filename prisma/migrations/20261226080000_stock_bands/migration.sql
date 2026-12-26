@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "StoreSettings" ADD COLUMN     "stockOrangeBelow" INTEGER NOT NULL DEFAULT 10,
+ADD COLUMN     "stockRedBelow" INTEGER NOT NULL DEFAULT 3,
+ADD COLUMN     "stockYellowBelow" INTEGER NOT NULL DEFAULT 15;

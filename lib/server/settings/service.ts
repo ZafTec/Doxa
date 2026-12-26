@@ -2,6 +2,9 @@ import type { PrismaClient } from "@/prisma/generated/client";
 import { badRequest } from "@/lib/server/errors";
 import type { StoreSettingsDto } from "./dto";
 import type { UpdateStoreSettingsDto } from "./schema";
+import { deliveryFeeFor } from "@/lib/util/delivery";
+
+export { deliveryFeeFor };
 
 type Db = Pick<PrismaClient, "storeSettings">;
 
@@ -18,6 +21,9 @@ export function toStoreSettingsDto(row: {
   contactPhone: string | null;
   contactEmail: string | null;
   lowStockThreshold: number;
+  stockRedBelow: number;
+  stockOrangeBelow: number;
+  stockYellowBelow: number;
 }): StoreSettingsDto {
   return {
     deliveryFee: row.deliveryFee,
@@ -31,6 +37,9 @@ export function toStoreSettingsDto(row: {
     contactPhone: row.contactPhone,
     contactEmail: row.contactEmail,
     lowStockThreshold: row.lowStockThreshold,
+    stockRedBelow: row.stockRedBelow,
+    stockOrangeBelow: row.stockOrangeBelow,
+    stockYellowBelow: row.stockYellowBelow,
   };
 }
 
@@ -54,21 +63,15 @@ export async function updateStoreSettings(
   if (!data.cashOnDeliveryEnabled && !data.bankTransferEnabled) {
     throw badRequest("Keep at least one payment method on");
   }
+  if (data.stockRedBelow > data.stockOrangeBelow || data.stockOrangeBelow > data.stockYellowBelow) {
+    throw badRequest("Stock colours must go up: red, then orange, then yellow");
+  }
   const row = await prisma.storeSettings.upsert({
     where: { id: SETTINGS_ID },
     update: data,
     create: { id: SETTINGS_ID, ...data },
   });
   return toStoreSettingsDto(row);
-}
-
-/** Delivery fee for a subtotal: free at or above the threshold, when there is one. */
-export function deliveryFeeFor(
-  settings: Pick<StoreSettingsDto, "deliveryFee" | "freeDeliveryThreshold">,
-  subtotal: number,
-): number {
-  if (settings.freeDeliveryThreshold !== null && subtotal >= settings.freeDeliveryThreshold) return 0;
-  return settings.deliveryFee;
 }
 
 /** Raw values for the admin settings form (bank transfer shows as set, even without instructions). */
