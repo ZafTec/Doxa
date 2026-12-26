@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
   return (
     <div className="max-w-lg space-y-12">
       <div>
-        <h1 className="mb-1 text-2xl font-semibold tracking-tight">Store settings</h1>
+        <h1 className="mb-1 text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">
           What shoppers see at checkout and on the help pages. Leave anything you haven&apos;t decided
           empty; the store says so instead of guessing.

@@ -9,9 +9,10 @@ import {
   type OrderStatus,
 } from "@/lib/content/commerce";
 import { formatPrice } from "@/lib/util/money";
-import { badgeVariants } from "@/app/components/ui/badge";
-import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
-import { Input } from "@/app/components/ui/input";
+import { ChevronRight } from "lucide-react";
+import { PageHeader } from "@/app/admin/components/page-header";
+import { SearchForm } from "@/app/admin/components/search-form";
+import { FilterTabs } from "@/app/admin/components/filter-tabs";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 import { actionLinkClassName } from "@/app/components/ui/text-link";
 
@@ -41,31 +42,19 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-        <form action="/admin/orders" className="flex items-center gap-2">
-          {status && <input type="hidden" name="status" value={status} />}
-          <Input compact name="q" defaultValue={q} placeholder="Number, name or phone" className="w-56" />
-          <button type="submit" className={eyebrowBaseClassName + " text-muted-foreground hover:text-foreground"}>
-            Search
-          </button>
-        </form>
-      </div>
+      <PageHeader
+        title="Orders"
+        help="Open an order to confirm it, set a delivery time or message the customer."
+        action={<SearchForm action="/admin/orders" q={q} label="Order number, name or phone" keep={{ status }} />}
+      />
 
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link href={href({ status: undefined })} className={badgeVariants({ variant: status ? "outline" : "solid" })}>
-          All
-        </Link>
-        {ORDER_STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={href({ status: s })}
-            className={badgeVariants({ variant: status === s ? "solid" : "outline" })}
-          >
-            {ORDER_STATUS_LABELS[s]}
-          </Link>
-        ))}
-      </div>
+      <FilterTabs
+        label="Filter by status"
+        tabs={[
+          { label: "All", href: href({ status: undefined }), active: !status },
+          ...ORDER_STATUSES.map((s) => ({ label: ORDER_STATUS_LABELS[s], href: href({ status: s }), active: status === s })),
+        ]}
+      />
 
       {result.data.length === 0 ? (
         <AdminEmptyState
@@ -73,48 +62,42 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           body={q || status ? "Try another filter or search." : "Orders placed on the storefront show up here."}
         />
       ) : (
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <Eyebrow as="tr" className="border-b border-border text-left">
-              <th className="py-3 pr-4">Order</th>
-              <th className="py-3 pr-4">Placed</th>
-              <th className="py-3 pr-4">Customer</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 pr-4">Payment</th>
-              <th className="py-3 text-right">Total</th>
-            </Eyebrow>
-          </thead>
-          <tbody>
-            {result.data.map((o) => (
-              <tr key={o.id} className="border-b border-border">
-                <td className="py-3 pr-4 font-mono font-medium tracking-[0.04em]">
-                  <Link href={`/admin/orders/${o.id}`} className="underline-offset-4 hover:underline">
-                    {o.number}
-                  </Link>
-                </td>
-                <td className="py-3 pr-4 text-muted-foreground tabular-nums">
-                  {new Date(o.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Addis_Ababa" })}
-                </td>
-                <td className="py-3 pr-4">
-                  {o.customerName}
-                  <span className="block text-xs text-muted-foreground">
+        <ul className="border-t border-border">
+          {result.data.map((o) => (
+            <li key={o.id} className="border-b border-border">
+              <Link
+                href={`/admin/orders/${o.id}`}
+                className="grid grid-cols-[1fr_auto_1rem] items-center gap-x-4 gap-y-1 px-2 py-4 transition-colors hover:bg-muted lg:grid-cols-[1.3fr_1fr_1.2fr_auto_1rem]"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{o.customerName}</span>
+                  <span className="block text-sm text-muted-foreground tabular-nums">
                     {formatEthiopianPhone(o.phone)} · {o.subcity}
                   </span>
-                </td>
-                <td className="py-3 pr-4">{ORDER_STATUS_LABELS[o.status]}</td>
-                <td className="py-3 pr-4 text-muted-foreground">
-                  {PAYMENT_METHOD_LABELS[o.paymentMethod]} · {PAYMENT_STATUS_LABELS[o.paymentStatus]}
-                </td>
-                <td className="py-3 text-right tabular-nums">
-                  {formatPrice(o.total)}
+                </span>
+                <span className="order-4 col-span-3 text-sm lg:order-none lg:col-span-1">
+                  <span className="block font-medium">{ORDER_STATUS_LABELS[o.status]}</span>
+                  <span className="block text-muted-foreground">
+                    {PAYMENT_METHOD_LABELS[o.paymentMethod]} · {PAYMENT_STATUS_LABELS[o.paymentStatus]}
+                  </span>
+                </span>
+                <span className="order-5 col-span-3 text-xs text-muted-foreground lg:order-none lg:col-span-1">
+                  <span className="block font-mono tracking-[0.04em]">{o.number}</span>
+                  <span className="tabular-nums">
+                    {new Date(o.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Addis_Ababa" })}
+                  </span>
+                </span>
+                <span className="text-right tabular-nums">
+                  <span className="block font-medium">{formatPrice(o.total)}</span>
                   <span className="block text-xs text-muted-foreground">
                     {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
                   </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
 
       {totalPages > 1 && (

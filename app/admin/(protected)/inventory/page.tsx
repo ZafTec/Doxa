@@ -5,8 +5,10 @@ import { listInventoryQuerySchema } from "@/lib/server/inventory/schema";
 import { stockLabel } from "@/lib/util/stock";
 import { formatPrice } from "@/lib/util/money";
 import { badgeVariants } from "@/app/components/ui/badge";
-import { Eyebrow, eyebrowBaseClassName } from "@/app/components/ui/eyebrow";
-import { Input } from "@/app/components/ui/input";
+import { Eyebrow } from "@/app/components/ui/eyebrow";
+import { PageHeader } from "@/app/admin/components/page-header";
+import { SearchForm } from "@/app/admin/components/search-form";
+import { FilterTabs } from "@/app/admin/components/filter-tabs";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
 import { StockControl } from "./stock-control";
 import { actionLinkClassName, textLinkClassName } from "@/app/components/ui/text-link";
@@ -49,42 +51,26 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
   return (
     <div className="space-y-12">
       <div>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Inventory</h1>
-          <form action="/admin/inventory" className="flex items-center gap-2">
-            {query.filter && <input type="hidden" name="filter" value={query.filter} />}
-            <Input compact name="q" defaultValue={query.q} placeholder="Brand, model or colour" className="w-56" />
-            <button type="submit" className={eyebrowBaseClassName + " text-muted-foreground hover:text-foreground"}>
-              Search
-            </button>
-          </form>
-        </div>
-        <p className="mb-6 text-sm text-muted-foreground">
-          {inv.counts.units} watches in stock across {inv.counts.all} variants. Low means {inv.threshold} or fewer
-          {inv.threshold === 0 ? " (turned off)" : ""}; change it in Store settings. Orders take stock and
-          cancelling puts it back, so you only adjust here after a delivery from a supplier, a count, or damage.
-        </p>
+        <PageHeader
+          title="Stock"
+          help="Orders take stock and cancelling puts it back. Change a count here after a delivery from a supplier, a recount, or damage."
+          action={<SearchForm action="/admin/inventory" q={query.q} label="Brand, model or colour" keep={{ filter: query.filter }} />}
+        />
 
-        <div className="mb-6 flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <Link key={f.key} href={href({ filter: f.key })} className={badgeVariants({ variant: active === f.key ? "solid" : "outline" })}>
-              {f.label}
-            </Link>
-          ))}
-        </div>
+        <FilterTabs label="Filter by stock" tabs={filters.map((f) => ({ label: f.label, href: href({ filter: f.key }), active: active === f.key }))} />
 
         {inv.rows.length === 0 ? (
           <AdminEmptyState
-            title={query.q || query.filter ? "Nothing matches." : "No variants yet."}
-            body={query.q || query.filter ? "Try another filter or search." : "Add items and variants to track their stock."}
+            title={query.q || query.filter ? "Nothing matches." : "Nothing in stock yet."}
+            body={query.q || query.filter ? "Try another filter or search." : "Add a product to track its stock."}
           />
         ) : (
           <table className="w-full border-collapse text-sm">
             <thead>
               <Eyebrow as="tr" className="border-b border-border text-left">
-                <th className="py-3 pr-4">Variant</th>
+                <th className="py-3 pr-4">Watch</th>
                 <th className="hidden py-3 pr-4 md:table-cell">Price</th>
-                <th className="py-3 pr-4">Shoppers see</th>
+                <th className="hidden py-3 pr-4 sm:table-cell">Shoppers see</th>
                 <th className="py-3 text-right">Stock</th>
               </Eyebrow>
             </thead>
@@ -104,7 +90,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
                     )}
                   </td>
                   <td className="hidden py-3 pr-4 tabular-nums md:table-cell">{formatPrice(r.price)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="hidden py-3 pr-4 sm:table-cell">
                     <span className={badgeVariants({ variant: r.stock <= 0 ? "solid" : r.stock <= inv.threshold ? "outline" : "subtle" })}>
                       {stockLabel(r.stock, inv.threshold)}
                     </span>
@@ -117,6 +103,11 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
             </tbody>
           </table>
         )}
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          {inv.counts.units} in stock. &ldquo;Low&rdquo; means {inv.threshold} or fewer
+          {inv.threshold === 0 ? " (turned off)" : ""}.
+        </p>
 
         {totalPages > 1 && (
           <div className="mt-6 flex justify-between text-sm">

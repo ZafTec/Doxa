@@ -10,7 +10,7 @@ import { useScrollLock } from "@/lib/util/use-scroll-lock";
 import { AdminNav } from "./admin-nav";
 
 /** The admin nav as a left drawer on small screens. Closes on navigation. */
-export function AdminMobileNav({ role, unreadMessages }: { role: AdminRole; unreadMessages: number }) {
+export function AdminMobileNav({ role, unreadMessages, pendingOrders }: { role: AdminRole; unreadMessages: number; pendingOrders: number }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
@@ -47,7 +47,9 @@ export function AdminMobileNav({ role, unreadMessages }: { role: AdminRole; unre
                 <X className="size-5" />
               </IconButton>
             </div>
-            <AdminNav role={role} unreadMessages={unreadMessages} />
+            <div className="flex-1 overflow-y-auto">
+              <AdminNav role={role} unreadMessages={unreadMessages} pendingOrders={pendingOrders} />
+            </div>
           </div>
         </>
       )}

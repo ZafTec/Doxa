@@ -83,6 +83,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
       <FormError message={error} />
       <FormNotice message={saved} />
 
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Delivery</h2>
+        <p className="text-sm text-muted-foreground">What it costs and where you deliver.</p>
+      </div>
       <FormField label="Delivery fee (birr)" error={fieldErrors.deliveryFee}>
         <input
           className={inputClassName + " tabular-nums"}
@@ -111,21 +115,25 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         />
       </FormField>
 
-      <fieldset className="space-y-3">
-        <legend className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          Payment methods
-        </legend>
-        <label className="flex items-center gap-2 text-sm">
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Payment</h2>
+        <p className="text-sm text-muted-foreground">How shoppers can pay.</p>
+      </div>
+      <fieldset className="space-y-1">
+        <legend className="sr-only">Payment methods</legend>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
+            className="size-5 accent-[var(--accent)]"
             checked={values.cashOnDeliveryEnabled}
             onChange={(e) => set("cashOnDeliveryEnabled", e.target.checked)}
           />
           Pay on delivery
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
+            className="size-5 accent-[var(--accent)]"
             checked={values.bankTransferEnabled}
             onChange={(e) => set("bankTransferEnabled", e.target.checked)}
           />
@@ -142,6 +150,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         />
       </FormField>
 
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
+        <p className="text-sm text-muted-foreground">Shown to shoppers who need help.</p>
+      </div>
       <FormField label="Contact phone (optional)">
         <input className={inputClassName} value={values.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} />
       </FormField>
@@ -153,6 +165,10 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
           onChange={(e) => set("contactEmail", e.target.value)}
         />
       </FormField>
+      <div className="border-t border-border pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">Stock warning</h2>
+        <p className="text-sm text-muted-foreground">When to tell you a watch is running out.</p>
+      </div>
       <FormField label="Low stock warning at (units per variant, 0 turns it off)" error={fieldErrors.lowStockThreshold}>
         <input
           className={inputClassName + " tabular-nums"}
@@ -170,7 +186,9 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         .
       </p>
 
-      <SubmitButton pending={pending}>Save settings</SubmitButton>
+      <div className="sticky bottom-0 border-t border-border bg-background py-4">
+        <SubmitButton pending={pending}>Save settings</SubmitButton>
+      </div>
     </form>
   );
 }
