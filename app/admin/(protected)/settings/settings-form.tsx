@@ -124,7 +124,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
-            className="size-5 accent-[var(--accent)]"
+            className="size-5"
             checked={values.cashOnDeliveryEnabled}
             onChange={(e) => set("cashOnDeliveryEnabled", e.target.checked)}
           />
@@ -133,7 +133,7 @@ export function SettingsForm({ settings }: { settings: StoreSettingsDto }) {
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
-            className="size-5 accent-[var(--accent)]"
+            className="size-5"
             checked={values.bankTransferEnabled}
             onChange={(e) => set("bankTransferEnabled", e.target.checked)}
           />

@@ -4,10 +4,16 @@ import { hashPassword } from "@/lib/server/auth/password";
 import { toAdminUserDto } from "./dto";
 import type { CreateAdminUserDto, UpdateAdminUserRoleDto } from "./schema";
 
+import type { AdminRole } from "@/prisma/generated/enums";
+
 type Db = Pick<PrismaClient, "adminUser">;
 
-export async function listAdminUsers(prisma: Db) {
-  const rows = await prisma.adminUser.findMany({ orderBy: { createdAt: "asc" } });
+/** Super admins are only listed to super admins. */
+export async function listAdminUsers(prisma: Db, viewerRole: AdminRole) {
+  const rows = await prisma.adminUser.findMany({
+    ...(viewerRole === "SUPER_ADMIN" ? {} : { where: { role: { not: "SUPER_ADMIN" } } }),
+    orderBy: { createdAt: "asc" },
+  });
   return rows.map(toAdminUserDto);
 }
 

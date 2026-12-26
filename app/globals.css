@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
   --muted: #f4f4f5;
@@ -16,6 +17,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0a0a0a;
   --foreground: #ededed;
   --muted: #18181b;
@@ -314,5 +316,15 @@ body {
     animation: none;
     transform: scaleX(1);
     opacity: 0.4;
+  }
+}
+
+/* Native checkboxes, radios and ranges use the ink colour, never the browser's blue. */
+@layer base {
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  progress {
+    accent-color: var(--accent);
   }
 }

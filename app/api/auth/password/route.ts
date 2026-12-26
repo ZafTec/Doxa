@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/server/auth/session";
 import { issueToken } from "@/lib/server/auth/token";
 import { db } from "@/lib/server/db";
 import { badRequest, handler, parseBody } from "@/lib/server/http";
+import { recordAudit } from "@/lib/server/audit/service";
 
 /**
  * Change (or, for a Google-only admin, add) your own password. Other sessions
@@ -27,6 +28,7 @@ export const POST = handler(async (request: Request) => {
     data: { passwordHash: await hashPassword(newPassword), passwordChangedAt: changedAt },
   });
 
+  await recordAudit(db(), admin, "auth.password", "Changed their password");
   const response = NextResponse.json({ ok: true });
   response.cookies.set(ACCESS_TOKEN_COOKIE, await issueToken(admin), accessTokenCookieOptions());
   return response;

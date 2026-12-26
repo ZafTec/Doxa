@@ -1,19 +1,21 @@
 import "server-only";
 import { requireEditor, requireSuperAdmin } from "@/lib/server/auth/session";
 import { db } from "@/lib/server/db";
-import { getAdminOrder, listNotifications, listOrders } from "@/lib/server/order/service";
+import { listNotifications, listOrders } from "@/lib/server/order/service";
 import type { ListOrdersQuery } from "@/lib/server/order/schema";
 import { getStoreSettingsForAdmin } from "@/lib/server/settings/service";
-import { getMessage, listMessages, unreadMessageCount, type ListMessagesQuery } from "@/lib/server/inbox/service";
+import { listMessages, unreadMessageCount, type ListMessagesQuery } from "@/lib/server/inbox/service";
 import { listSubscribers } from "@/lib/server/newsletter/service";
 import type { ListSubscribersQuery } from "@/lib/server/newsletter/schema";
 import { getDashboard } from "@/lib/server/dashboard/service";
 import type { DashboardRange } from "@/lib/server/dashboard/range";
-import { listInventory, listStockMovements } from "@/lib/server/inventory/service";
+import { listInventory } from "@/lib/server/inventory/service";
 import type { ListInventoryQuery } from "@/lib/server/inventory/schema";
 import { getPolicy, listPolicies } from "@/lib/server/policy/service";
 import type { PolicySlug } from "@/lib/content/policies";
 import { getStoreSettings } from "@/lib/server/settings/service";
+import { listAudit } from "@/lib/server/audit/service";
+import { messageFor, movementsFor, orderFor } from "@/lib/server/audit/reads";
 
 /** Server-side admin reads for orders and settings, session-checked. */
 export const storeAdminApi = {
@@ -22,8 +24,8 @@ export const storeAdminApi = {
     return listOrders(db(), query);
   },
   order: async (id: string) => {
-    await requireEditor();
-    return getAdminOrder(db(), id);
+    const admin = await requireEditor();
+    return orderFor(db(), admin.role, id);
   },
   notifications: async (query: { channel?: "SMS" | "EMAIL"; page?: number }) => {
     await requireEditor();
@@ -42,8 +44,8 @@ export const storeAdminApi = {
     return unreadMessageCount(db());
   },
   message: async (id: string) => {
-    await requireEditor();
-    return getMessage(db(), id);
+    const admin = await requireEditor();
+    return messageFor(db(), admin.role, id);
   },
   subscribers: async (query: ListSubscribersQuery) => {
     await requireEditor();
@@ -59,8 +61,12 @@ export const storeAdminApi = {
     return { ...(await listInventory(db(), query, lowStockThreshold)), threshold: lowStockThreshold };
   },
   stockMovements: async (limit = 30) => {
-    await requireEditor();
-    return listStockMovements(db(), { limit });
+    const admin = await requireEditor();
+    return movementsFor(db(), admin.role, { limit });
+  },
+  activity: async (query: { q?: string; page?: number }) => {
+    const admin = await requireEditor();
+    return listAudit(db(), admin.role, query);
   },
   policies: async () => {
     await requireSuperAdmin();

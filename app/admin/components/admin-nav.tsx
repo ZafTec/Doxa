@@ -6,6 +6,7 @@ import {
   Bell,
   Boxes,
   FileText,
+  History,
   House,
   Mail,
   MessageSquare,
@@ -51,7 +52,8 @@ const groups: Array<{ title?: string; links: NavLink[] }> = [
     links: [
       { label: "Settings", href: "/admin/settings", icon: Settings, requires: "SUPER_ADMIN" },
       { label: "Policies", href: "/admin/policies", icon: FileText, requires: "SUPER_ADMIN" },
-      { label: "Team", href: "/admin/users", icon: Users, requires: "SUPER_ADMIN" },
+      { label: "Team", href: "/admin/users", icon: Users },
+      { label: "Activity log", href: "/admin/activity", icon: History },
       { label: "My account", href: "/admin/account", icon: UserRound },
     ],
   },

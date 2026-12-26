@@ -206,6 +206,21 @@ model OrderItem {
 }
 
 /// Order history: every status or payment change, with who made it.
+/// Who did what in the admin. Entries by super admins are hidden from everyone below.
+model AuditLog {
+    id String @id @default(uuid())
+    actorId String
+    actorName String
+    /// The role at the time, so a later demotion doesn't reveal old entries.
+    actorRole AdminRole
+    action String
+    summary String
+    createdAt DateTime @default(now())
+
+    @@index([createdAt])
+    @@index([actorRole, createdAt])
+}
+
 model OrderEvent {
     id String @id @default(uuid())
     orderId String
