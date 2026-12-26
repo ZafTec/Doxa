@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { itemsApi } from "@/lib/api";
+import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
+import { stockToneClass } from "@/lib/util/stock";
 import { buttonVariants } from "@/app/components/ui/button";
 import { ProductImage } from "@/app/components/product-image";
 import { AdminEmptyState } from "@/app/admin/components/empty-state";
@@ -8,7 +10,10 @@ import { PageHeader } from "@/app/admin/components/page-header";
 import { formatPrice } from "@/lib/util/money";
 
 export default async function AdminItemsPage() {
-  const { data: items } = await itemsApi.list({ pageSize: 100 }, { revalidate: 0 });
+  const [{ data: items }, bands] = await Promise.all([
+    itemsApi.list({ pageSize: 100 }, { revalidate: 0 }),
+    storeAdminApi.settings(),
+  ]);
 
   return (
     <div>
@@ -51,7 +56,7 @@ export default async function AdminItemsPage() {
                   </span>
                   <span className="shrink-0 text-right text-sm tabular-nums">
                     <span className="block font-medium">{first ? formatPrice(first.price) : "No price"}</span>
-                    <span className="block text-muted-foreground">{stock === 0 ? "Sold out" : `${stock} in stock`}</span>
+                    <span className={`block ${stockToneClass(stock, bands) ?? "text-muted-foreground"}`}>{stock === 0 ? "Sold out" : `${stock} in stock`}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 </Link>

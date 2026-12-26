@@ -21,3 +21,20 @@ export function stockLabel(quantity: number, threshold: number): string {
 export function totalStock(variants: Array<{ stockQuantity: number }>): number {
   return variants.reduce((sum, v) => sum + Math.max(0, v.stockQuantity), 0);
 }
+
+/** Colour bands for stock counts, set in Store settings. A count below a limit takes its colour. */
+export type StockBands = {
+  stockRedBelow: number;
+  stockOrangeBelow: number;
+  stockYellowBelow: number;
+};
+
+export const DEFAULT_STOCK_BANDS: StockBands = { stockRedBelow: 3, stockOrangeBelow: 10, stockYellowBelow: 15 };
+
+/** Text colour for a stock count, or undefined when there's plenty. Always pair it with the number or words. */
+export function stockToneClass(quantity: number, bands: StockBands): string | undefined {
+  if (quantity < bands.stockRedBelow) return "text-danger!";
+  if (quantity < bands.stockOrangeBelow) return "text-stock-orange!";
+  if (quantity < bands.stockYellowBelow) return "text-stock-yellow!";
+  return undefined;
+}

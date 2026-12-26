@@ -28,6 +28,9 @@ export const updateStoreSettingsSchema = z.object({
     .or(z.literal(""))
     .transform((v) => (v ? v : null)),
   lowStockThreshold: z.number().int().min(0).max(1000),
+  stockRedBelow: z.number().int().min(0).max(1000),
+  stockOrangeBelow: z.number().int().min(0).max(1000),
+  stockYellowBelow: z.number().int().min(0).max(1000),
 });
 
 export type UpdateStoreSettingsDto = z.infer<typeof updateStoreSettingsSchema>;

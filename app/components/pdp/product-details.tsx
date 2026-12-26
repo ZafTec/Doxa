@@ -1,5 +1,6 @@
 "use client";
 
+import type { StockBands } from "@/lib/util/stock";
 import { startTransition, useState } from "react";
 import type { ItemDetails } from "@/lib/api";
 import { Gallery } from "./gallery";
@@ -10,10 +11,12 @@ export function ProductDetails({
   details,
   delivery,
   lowStockThreshold,
+  stockBands,
 }: {
   details: ItemDetails;
   delivery: Delivery | null;
   lowStockThreshold: number;
+  stockBands?: StockBands;
 }) {
   const initialVariant =
     details.variants.find((variant) => variant.stockQuantity > 0) ?? details.variants[0];
@@ -43,6 +46,7 @@ export function ProductDetails({
           delivery={delivery}
           isDemo={details.isDemo}
           lowStockThreshold={lowStockThreshold}
+          stockBands={stockBands}
         />
         <SpecList
           brand={details.brand}

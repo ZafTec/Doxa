@@ -10,4 +10,7 @@ export type StoreSettingsDto = {
   contactPhone: string | null;
   contactEmail: string | null;
   lowStockThreshold: number;
+  stockRedBelow: number;
+  stockOrangeBelow: number;
+  stockYellowBelow: number;
 };

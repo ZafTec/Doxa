@@ -6,7 +6,7 @@ import type { ItemDetailsVariant } from "@/lib/api";
 import { useCartStore, useUiStore } from "@/lib/store";
 import { deliveryFeeFor } from "@/lib/util/delivery";
 import { formatPriceWithCurrencyLabel } from "@/lib/util/money";
-import { stockLabel, stockLevel } from "@/lib/util/stock";
+import { DEFAULT_STOCK_BANDS, stockLabel, stockToneClass, type StockBands } from "@/lib/util/stock";
 import { Eyebrow } from "../ui/eyebrow";
 import { Button } from "../ui/button";
 import { PriceTicket } from "../price-ticket";
@@ -30,6 +30,7 @@ export type PurchasePanelProps = {
   isDemo: boolean;
   /** From Store settings: at or below this, shoppers see "Only N left". */
   lowStockThreshold: number;
+  stockBands?: StockBands;
 };
 
 export function PurchasePanel({
@@ -42,6 +43,7 @@ export function PurchasePanel({
   delivery,
   isDemo,
   lowStockThreshold,
+  stockBands = DEFAULT_STOCK_BANDS,
 }: PurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const add = useCartStore((s) => s.add);
@@ -112,7 +114,7 @@ export function PurchasePanel({
       )}
 
       {selected && (
-        <Eyebrow as="p" className={stockLevel(selected.stockQuantity, lowStockThreshold) === "low" ? "text-foreground" : undefined}>
+        <Eyebrow as="p" className={stockToneClass(selected.stockQuantity, stockBands)}>
           {stockLabel(selected.stockQuantity, lowStockThreshold)}
           {inBag > 0 && selected.stockQuantity > 0
             ? room > 0

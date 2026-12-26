@@ -21,6 +21,9 @@ export function toStoreSettingsDto(row: {
   contactPhone: string | null;
   contactEmail: string | null;
   lowStockThreshold: number;
+  stockRedBelow: number;
+  stockOrangeBelow: number;
+  stockYellowBelow: number;
 }): StoreSettingsDto {
   return {
     deliveryFee: row.deliveryFee,
@@ -34,6 +37,9 @@ export function toStoreSettingsDto(row: {
     contactPhone: row.contactPhone,
     contactEmail: row.contactEmail,
     lowStockThreshold: row.lowStockThreshold,
+    stockRedBelow: row.stockRedBelow,
+    stockOrangeBelow: row.stockOrangeBelow,
+    stockYellowBelow: row.stockYellowBelow,
   };
 }
 
@@ -56,6 +62,9 @@ export async function updateStoreSettings(
   }
   if (!data.cashOnDeliveryEnabled && !data.bankTransferEnabled) {
     throw badRequest("Keep at least one payment method on");
+  }
+  if (data.stockRedBelow > data.stockOrangeBelow || data.stockOrangeBelow > data.stockYellowBelow) {
+    throw badRequest("Stock colours must go up: red, then orange, then yellow");
   }
   const row = await prisma.storeSettings.upsert({
     where: { id: SETTINGS_ID },

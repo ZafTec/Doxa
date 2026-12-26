@@ -292,6 +292,10 @@ model StoreSettings {
     contactEmail String?
     /// Variants at or below this count show as "only a few left" and on the low stock lists.
     lowStockThreshold Int @default(3)
+    /// Stock counts below these are shown red, orange and yellow.
+    stockRedBelow Int @default(3)
+    stockOrangeBelow Int @default(10)
+    stockYellowBelow Int @default(15)
     updatedAt DateTime @updatedAt
 }
 

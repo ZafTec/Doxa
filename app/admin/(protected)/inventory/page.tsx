@@ -2,7 +2,7 @@ import Link from "next/link";
 import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
 import { STOCK_REASON_LABELS } from "@/lib/content/inventory";
 import { listInventoryQuerySchema } from "@/lib/server/inventory/schema";
-import { stockLabel } from "@/lib/util/stock";
+import { stockLabel, stockToneClass } from "@/lib/util/stock";
 import { formatPrice } from "@/lib/util/money";
 import { badgeVariants } from "@/app/components/ui/badge";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
@@ -27,7 +27,11 @@ const when = new Intl.DateTimeFormat("en-GB", {
 export default async function AdminInventoryPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const query = listInventoryQuerySchema.parse({ filter: one(sp.filter), q: one(sp.q) || undefined, page: one(sp.page) });
-  const [inv, movements] = await Promise.all([storeAdminApi.inventory(query), storeAdminApi.stockMovements(30)]);
+  const [inv, movements, bands] = await Promise.all([
+    storeAdminApi.inventory(query),
+    storeAdminApi.stockMovements(30),
+    storeAdminApi.settings(),
+  ]);
   const totalPages = Math.max(1, Math.ceil(inv.totalCount / inv.pageSize));
   const page = query.page ?? 1;
 
@@ -91,7 +95,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
                   </td>
                   <td className="hidden py-3 pr-4 tabular-nums md:table-cell">{formatPrice(r.price)}</td>
                   <td className="hidden py-3 pr-4 sm:table-cell">
-                    <span className={badgeVariants({ variant: r.stock <= 0 ? "solid" : r.stock <= inv.threshold ? "outline" : "subtle" })}>
+                    <span className={`${badgeVariants({ variant: "outline" })} ${stockToneClass(r.stock, bands) ?? ""}`}>
                       {stockLabel(r.stock, inv.threshold)}
                     </span>
                   </td>

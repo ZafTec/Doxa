@@ -14,6 +14,8 @@
   /* Only for things that need fixing (form errors, failed actions). */
   --danger: #b42318;
   --danger-muted: #fef3f2;
+  --stock-orange: #b45309;
+  --stock-yellow: #856a00;
 }
 
 .dark {
@@ -27,6 +29,8 @@
   --accent-foreground: #18181b;
   --danger: #ff6b5e;
   --danger-muted: #2b1210;
+  --stock-orange: #ff9f45;
+  --stock-yellow: #f5d547;
 }
 
 @theme inline {
@@ -39,6 +43,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-danger-muted: var(--danger-muted);
+  --color-stock-orange: var(--stock-orange);
+  --color-stock-yellow: var(--stock-yellow);
 
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Helvetica, Arial, sans-serif;

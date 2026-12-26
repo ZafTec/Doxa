@@ -92,6 +92,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         details={details}
         delivery={delivery}
         lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD}
+        stockBands={settings ?? undefined}
       />
 
       {/* Streams in after the product, so the page (and the image morph)

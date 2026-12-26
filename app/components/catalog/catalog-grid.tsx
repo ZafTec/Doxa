@@ -1,8 +1,17 @@
+import type { StockBands } from "@/lib/util/stock";
 import type { ItemListItem } from "@/lib/api";
 import { totalStock } from "@/lib/util/stock";
 import { ProductCard } from "./product-card";
 
-export function CatalogGrid({ items, lowStockThreshold }: { items: ItemListItem[]; lowStockThreshold: number }) {
+export function CatalogGrid({
+  items,
+  lowStockThreshold,
+  stockBands,
+}: {
+  items: ItemListItem[];
+  lowStockThreshold: number;
+  stockBands?: StockBands;
+}) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
@@ -18,7 +27,7 @@ export function CatalogGrid({ items, lowStockThreshold }: { items: ItemListItem[
     <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
       {sortSoldOutLast(items).map((item, i) => (
         // The first row is above the fold on desktop: load it eagerly (LCP).
-        <ProductCard key={item.id} item={item} lowStockThreshold={lowStockThreshold} priority={i < 3} />
+        <ProductCard key={item.id} item={item} lowStockThreshold={lowStockThreshold} stockBands={stockBands} priority={i < 3} />
       ))}
     </div>
   );

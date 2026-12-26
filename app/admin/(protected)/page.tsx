@@ -1,3 +1,4 @@
+import { stockToneClass } from "@/lib/util/stock";
 import Link from "next/link";
 import { Boxes, ChevronRight, Plus, ShoppingBag } from "lucide-react";
 import { buttonVariants } from "@/app/components/ui/button";
@@ -35,7 +36,7 @@ function Change({ kpi, period }: { kpi: Kpi; period: string }) {
 export default async function AdminDashboardPage({ searchParams }: { searchParams: SearchParams }) {
   const { range: rangeParam } = await searchParams;
   const range = parseRange(typeof rangeParam === "string" ? rangeParam : undefined);
-  const [admin, d] = await Promise.all([authApi.me(), storeAdminApi.dashboard(range)]);
+  const [admin, d, bands] = await Promise.all([authApi.me(), storeAdminApi.dashboard(range), storeAdminApi.settings()]);
   const period = RANGE_LABELS[range];
 
   const kpis = [
@@ -199,7 +200,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   <Link href={`/admin/items/${v.itemId}/variants/${v.variantId}/edit`} className="min-w-0 truncate underline-offset-4 hover:underline">
                     {v.brand} · {v.name} · {v.color}
                   </Link>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{v.stock <= 0 ? "Sold out" : `${v.stock} left`}</span>
+                  <span className={`shrink-0 font-medium tabular-nums ${stockToneClass(v.stock, bands) ?? "text-muted-foreground"}`}>{v.stock <= 0 ? "Sold out" : `${v.stock} left`}</span>
                 </li>
               ))}
             </ul>

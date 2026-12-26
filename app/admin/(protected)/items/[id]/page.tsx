@@ -1,3 +1,5 @@
+import { storeAdminApi } from "@/lib/api/endpoints/store-admin";
+import { stockToneClass } from "@/lib/util/stock";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ImagePlus, Pencil, Plus } from "lucide-react";
@@ -12,9 +14,10 @@ import { DeleteItemButton, DeleteVariantButton, DemoToggle } from "./item-action
 
 export default async function AdminItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [item, categories] = await Promise.all([
+  const [item, categories, bands] = await Promise.all([
     itemsApi.details(id, { revalidate: 0 }).catch(() => null),
     categoriesApi.list({ revalidate: 0 }),
+    storeAdminApi.settings(),
   ]);
   if (!item) notFound();
 
@@ -52,7 +55,10 @@ export default async function AdminItemPage({ params }: { params: Promise<{ id: 
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{v.color}</p>
                   <p className="text-sm tabular-nums text-muted-foreground">
-                    {formatPrice(v.price)} · {v.stockQuantity === 0 ? "Sold out" : `${v.stockQuantity} in stock`} ·{" "}
+                    {formatPrice(v.price)} · <span className={stockToneClass(v.stockQuantity, bands)}>
+                      {v.stockQuantity === 0 ? "Sold out" : `${v.stockQuantity} in stock`}
+                    </span>{" "}
+                    ·{" "}
                     {v.assets.length === 0 ? "No photos yet" : `${v.assets.length} ${v.assets.length === 1 ? "photo" : "photos"}`}
                   </p>
                 </div>

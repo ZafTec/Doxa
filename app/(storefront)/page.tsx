@@ -147,7 +147,7 @@ async function Catalog({ searchParams }: { searchParams: SearchParams }) {
       <section className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 lg:px-20">
         <h2 className="sr-only">All watches</h2>
         <GridTransition viewKey={[q ?? "", brand?.join(",") ?? "", category?.join(",") ?? "", currentPage].join("|")}>
-          <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} />
+          <CatalogGrid items={items} lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD} stockBands={settings ?? undefined} />
         </GridTransition>
       </section>
       <Pagination

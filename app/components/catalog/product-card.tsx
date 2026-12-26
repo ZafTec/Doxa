@@ -3,7 +3,7 @@ import { ViewTransition } from "react";
 import type { ItemListItem } from "@/lib/api";
 import { itemTitle, minPrice } from "@/lib/util/item";
 import { formatPrice } from "@/lib/util/money";
-import { stockLevel, totalStock } from "@/lib/util/stock";
+import { DEFAULT_STOCK_BANDS, stockLevel, stockToneClass, totalStock, type StockBands } from "@/lib/util/stock";
 import { ProductImage } from "../product-image";
 import { Eyebrow } from "../ui/eyebrow";
 import { LinkPending } from "../ui/link-pending";
@@ -11,10 +11,12 @@ import { LinkPending } from "../ui/link-pending";
 export function ProductCard({
   item,
   lowStockThreshold,
+  stockBands = DEFAULT_STOCK_BANDS,
   priority = false,
 }: {
   item: ItemListItem;
   lowStockThreshold: number;
+  stockBands?: StockBands;
   priority?: boolean;
 }) {
   const title = itemTitle(item);
@@ -43,7 +45,7 @@ export function ProductCard({
           <span
             className={
               "absolute left-3 top-3 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] " +
-              (level === "sold_out" ? "bg-foreground text-background" : "border border-border bg-background text-foreground")
+              (level === "sold_out" ? "bg-foreground text-background" : `border border-border bg-background ${stockToneClass(totalStock(variants), stockBands) ?? "text-foreground"}`)
             }
           >
             {level === "sold_out" ? "Sold out" : "Only a few left"}
