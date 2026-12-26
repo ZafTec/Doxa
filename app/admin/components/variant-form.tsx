@@ -72,7 +72,7 @@ export function VariantForm({ itemId, variant }: { itemId: string; variant?: Var
         />
       </FormField>
 
-      <FormField label="Color" error={errors.color?.message}>
+      <FormField label="Colour" error={errors.color?.message}>
         <input {...register("color")} className={inputClassName} placeholder="Black" />
       </FormField>
 
@@ -85,7 +85,7 @@ export function VariantForm({ itemId, variant }: { itemId: string; variant?: Var
         />
       </FormField>
 
-      <FormField label="Stock quantity" error={errors.stockQuantity?.message}>
+      <FormField label="In stock" error={errors.stockQuantity?.message}>
         <input
           {...register("stockQuantity")}
           type="number"
@@ -95,7 +95,7 @@ export function VariantForm({ itemId, variant }: { itemId: string; variant?: Var
         />
       </FormField>
 
-      <SubmitButton pending={isSubmitting}>{variant ? "Save variant" : "Create variant"}</SubmitButton>
+      <SubmitButton pending={isSubmitting}>{variant ? "Save changes" : "Save and add photos"}</SubmitButton>
     </form>
   );
 }

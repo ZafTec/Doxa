@@ -144,6 +144,15 @@ go through `toAdminUserDto`.
   NOT in the shared `lib/api` barrel. Mutations from the browser: `*-client.ts` siblings
   using `lib/api/client.ts`.
 
+## Activity log and who sees what
+
+- Every admin write route and sign-in calls `recordAudit()` (`lib/server/audit/service.ts`)
+  after the change. Add it to any new write route. The log is at `/admin/activity`.
+- Visibility cascades: a `SUPER_ADMIN` sees everything; everyone below never sees super
+  admins. That covers log entries (`auditVisibility`), the Team list (`listAdminUsers`) and
+  the "who" on order history, stock history and messages (`lib/server/audit/reads.ts`).
+  Read those through `reads.ts`, not the services, in anything an admin sees.
+
 ## Catalog data model (web view)
 
 Backend models are `Item`, `ItemVariant`, `Category` (see `prisma/schema.prisma`). **`Item` is a wrapper; `ItemVariant` is the product the shopper picks** (color, stock, price, content, and assets). The web mirrors the backend's explicit response DTOs in `lib/api/endpoints/types.ts`.

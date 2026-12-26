@@ -1,13 +1,19 @@
+import Link from "next/link";
 import { categoriesApi } from "@/lib/api";
-import { ItemForm } from "./item-form";
+import { PageHeader } from "@/app/admin/components/page-header";
+import { actionLinkClassName } from "@/app/components/ui/text-link";
+import { NewProductForm } from "./new-product-form";
 
-export default async function NewItemPage() {
+export default async function NewProductPage() {
   const categories = await categoriesApi.list({ revalidate: 0 });
 
   return (
-    <div className="max-w-lg">
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight">New item</h1>
-      <ItemForm categories={categories} />
+    <div>
+      <Link href="/admin/items" className={actionLinkClassName + " mb-4 inline-block"}>
+        Back to products
+      </Link>
+      <PageHeader title="New product" help="Fill this in once and press Publish. It appears in the store straight away." />
+      <NewProductForm categories={categories} />
     </div>
   );
 }
