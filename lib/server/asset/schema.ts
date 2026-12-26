@@ -27,11 +27,14 @@ export const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 export const MAX_ASSETS_PER_VARIANT = 8;
 export const PRESIGN_EXPIRES_IN_SECONDS = 5 * 60;
 
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+
 export const presignAssetUploadSchema = z.object({
   itemVariantId: z.string().uuid(),
   fileName: z.string().trim().min(1).max(255),
   contentType: z.enum(allowedImageTypes),
   size: z.number().int().positive().max(MAX_IMAGE_SIZE),
+  sha256: sha256.optional(),
 });
 
 export const completeAssetUploadSchema = z.object({
@@ -40,6 +43,7 @@ export const completeAssetUploadSchema = z.object({
   originalName: z.string().trim().min(1).max(255),
   expectedContentType: z.enum(allowedImageTypes),
   expectedSize: z.number().int().positive().max(MAX_IMAGE_SIZE),
+  sha256: sha256.optional(),
 });
 
 export const importAssetFromUrlSchema = z.object({

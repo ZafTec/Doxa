@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import type { PrismaClient } from "@/prisma/generated/client";
-import { badRequest, notFound } from "@/lib/server/errors";
+import { badRequest, conflict, notFound } from "@/lib/server/errors";
 import { assetKeyBelongsToVariant, buildAssetKey } from "./key";
 import type { AssetStorage } from "./storage";
 import { assertPublicHttpUrl, type LookupFn } from "./url-guard";
@@ -14,6 +15,9 @@ import {
 } from "./schema";
 
 const URL_FETCH_TIMEOUT_MS = 15_000;
+const DUPLICATE_MESSAGE = "This photo is already on this colour";
+
+const hashOf = (body: Uint8Array) => createHash("sha256").update(body).digest("hex");
 
 type Db = Pick<PrismaClient, "asset" | "itemVariant">;
 
@@ -77,6 +81,25 @@ export function createAssetService({
     }
   }
 
+  /** Is this exact file already on the variant? `ownKey` lets a retried upload match itself. */
+  async function isDuplicate(itemVariantId: string, hash: string, size: number, ownKey?: string) {
+    const same = await prisma.asset.findFirst({ where: { itemVariantId, sha256: hash } });
+    if (same) return same.key !== ownKey;
+
+    // Photos saved before hashes existed: compare the ones that are the same size.
+    const older = await prisma.asset.findMany({ where: { itemVariantId, sha256: null, size, key: { not: null } } });
+    for (const asset of older) {
+      if (asset.key === ownKey) continue;
+      const response = await fetchImpl(asset.url).catch(() => null);
+      if (!response?.ok) continue;
+      const found = hashOf(new Uint8Array(await response.arrayBuffer()));
+      if (found !== hash) continue;
+      await prisma.asset.update({ where: { id: asset.id }, data: { sha256: found } }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
   async function upsertAssetRecord(record: {
     itemVariantId: string;
     key: string;
@@ -84,6 +107,7 @@ export function createAssetService({
     contentType: string;
     size: number;
     etag: string;
+    sha256?: string;
     url?: string;
   }) {
     const url = record.url ?? publicUrl(record.key);
@@ -100,6 +124,7 @@ export function createAssetService({
         contentType: record.contentType,
         size: record.size,
         etag: record.etag,
+        sha256: record.sha256,
         position: existingCount,
         itemVariantId: record.itemVariantId,
       },
@@ -117,6 +142,9 @@ export function createAssetService({
     async presignUpload(dto: PresignAssetUploadDto) {
       await requireItemVariant(dto.itemVariantId);
       await enforceAssetCapacity(dto.itemVariantId);
+      if (dto.sha256 && (await isDuplicate(dto.itemVariantId, dto.sha256, dto.size))) {
+        throw conflict(DUPLICATE_MESSAGE);
+      }
 
       const key = buildAssetKey(dto.itemVariantId, dto.contentType);
 
@@ -165,7 +193,14 @@ export function createAssetService({
         );
       }
 
+      // Two copies queued together both pass the check before upload.
+      if (dto.sha256 && (await isDuplicate(dto.itemVariantId, dto.sha256, stat.size, dto.key))) {
+        await storage.delete(dto.key);
+        throw conflict(DUPLICATE_MESSAGE);
+      }
+
       return upsertAssetRecord({
+        sha256: dto.sha256,
         itemVariantId: dto.itemVariantId,
         key: dto.key,
         originalName: dto.originalName,
@@ -214,6 +249,9 @@ export function createAssetService({
 
       const body = await readBodyWithLimit(response, MAX_IMAGE_SIZE);
 
+      const hash = hashOf(body);
+      if (await isDuplicate(dto.itemVariantId, hash, body.length)) throw conflict(DUPLICATE_MESSAGE);
+
       const key = buildAssetKey(dto.itemVariantId, contentType);
       await storage.write(key, body, contentType);
       const stat = await storage.stat(key);
@@ -232,6 +270,7 @@ export function createAssetService({
         contentType,
         size: stat.size,
         etag: stat.etag,
+        sha256: hash,
         url: stat.url,
       });
     },

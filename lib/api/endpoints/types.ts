@@ -162,6 +162,7 @@ export type PresignAssetUploadPayload = {
   fileName: string;
   contentType: AssetImageType;
   size: number;
+  sha256?: string;
 };
 
 export type PresignAssetUploadTicket = {
@@ -180,6 +181,7 @@ export type CompleteAssetUploadPayload = {
   originalName: string;
   expectedContentType: AssetImageType;
   expectedSize: number;
+  sha256?: string;
 };
 
 export type ImportAssetFromUrlPayload = {

@@ -210,15 +210,14 @@ function CartRow({
             </button>
           </div>
 
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-sm font-medium tabular-nums">
-              {formatPrice(line.unitPrice)}
-            </span>
+          {/* What this line costs is the big number; the unit price explains it. */}
+          <div className="flex flex-col items-end">
             {line.quantity > 1 && (
-              <Eyebrow className="tabular-nums">
-                × {line.quantity} = {formatPrice(lineTotal)}
-              </Eyebrow>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {line.quantity} × {formatPrice(line.unitPrice)}
+              </span>
             )}
+            <span className="text-lg font-semibold tabular-nums">{formatPrice(lineTotal)}</span>
           </div>
         </div>
       </div>

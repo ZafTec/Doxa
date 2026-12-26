@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { assetsClientApi, uploadAssetFile } from "@/lib/api/endpoints/assets-client";
+import { assetsClientApi, hashFile, uploadAssetFile } from "@/lib/api/endpoints/assets-client";
 import { ApiError } from "@/lib/api/errors";
 import {
   ALLOWED_ASSET_IMAGE_TYPES,
@@ -91,7 +91,9 @@ export function useAssetUploads({
 
     try {
       patchItem(item.id, { status: "requesting-url" });
+      const sha256 = await hashFile(item.file);
       const ticket = await assetsClientApi.presign({
+        sha256,
         itemVariantId,
         fileName: item.file.name,
         contentType: item.file.type as AssetImageType,
@@ -108,6 +110,7 @@ export function useAssetUploads({
 
       patchItem(item.id, { status: "finalizing" });
       const asset = await assetsClientApi.complete({
+        sha256,
         itemVariantId,
         key: ticket.key,
         originalName: item.file.name,

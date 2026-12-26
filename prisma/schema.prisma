@@ -94,11 +94,16 @@ model Asset {
     contentType   String?
     size          Int?
     etag          String?
+    /// Hash of the file's bytes, so a colour can't hold the same photo twice.
+    /// Null on photos uploaded before this existed, filled in when compared.
+    sha256        String?
     position      Int      @default(0)
     itemVariantId String
     createdAt     DateTime @default(now())
 
     itemVariant ItemVariant @relation(fields: [itemVariantId], references: [id], onDelete: Cascade)
+
+    @@unique([itemVariantId, sha256])
 }
 
 enum AdminRole {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ImagePlus, Plus, X } from "lucide-react";
-import { assetsClientApi, uploadAssetFile } from "@/lib/api/endpoints/assets-client";
+import { assetsClientApi, hashFile, uploadAssetFile } from "@/lib/api/endpoints/assets-client";
 import { itemsClientApi } from "@/lib/api/endpoints/items-client";
 import { ApiError } from "@/lib/api/errors";
 import {
@@ -50,13 +50,26 @@ function Photos({ files, onChange }: { files: File[]; onChange: (files: File[]) 
   const urls = useObjectUrls(files);
   const [problem, setProblem] = useState<string | null>(null);
 
-  function add(list: FileList | null) {
+  async function add(list: FileList | null) {
     const picked = Array.from(list ?? []);
     const ok = picked.filter(
       (f) => (ALLOWED_ASSET_IMAGE_TYPES as readonly string[]).includes(f.type) && f.size <= MAX_ASSET_IMAGE_SIZE,
     );
-    setProblem(ok.length < picked.length ? "Some files were skipped. Use JPEG, PNG, WebP or AVIF, up to 10 MB each." : null);
-    onChange([...files, ...ok].slice(0, MAX_ASSETS_PER_VARIANT));
+    const seen = new Set(await Promise.all(files.map(hashFile)));
+    const fresh: File[] = [];
+    for (const file of ok) {
+      const hash = await hashFile(file);
+      if (!seen.has(hash)) fresh.push(file);
+      seen.add(hash);
+    }
+    setProblem(
+      ok.length < picked.length
+        ? "Some files were skipped. Use JPEG, PNG, WebP or AVIF, up to 10 MB each."
+        : fresh.length < ok.length
+          ? "That photo is already added, so it was skipped."
+          : null,
+    );
+    onChange([...files, ...fresh].slice(0, MAX_ASSETS_PER_VARIANT));
   }
 
   return (
@@ -169,9 +182,11 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
           if (done.files.has(file)) continue;
           setStep(`Uploading ${c.color} photo ${i + 1} of ${c.files.length}…`);
           const contentType = file.type as AssetImageType;
-          const ticket = await assetsClientApi.presign({ itemVariantId, fileName: file.name, contentType, size: file.size });
+          const sha256 = await hashFile(file);
+          const ticket = await assetsClientApi.presign({ sha256, itemVariantId, fileName: file.name, contentType, size: file.size });
           await uploadAssetFile(ticket, file, { onProgress: () => {} });
           await assetsClientApi.complete({
+            sha256,
             itemVariantId,
             key: ticket.key,
             originalName: file.name,
