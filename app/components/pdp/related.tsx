@@ -57,8 +57,8 @@ export function Related({ items }: { items: ItemListItem[] }) {
                 <LinkPending />
               </div>
               <Eyebrow>{item.brand}</Eyebrow>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <h3 className="line-clamp-1 text-sm font-medium">{itemTitle(item)}</h3>
+              <div className="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                <h3 className="line-clamp-2 text-sm font-medium sm:line-clamp-1">{itemTitle(item)}</h3>
                 {item.itemVariants.length > 0 && totalStock(item.itemVariants) === 0 ? (
                   <span className="shrink-0 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Sold out</span>
                 ) : (

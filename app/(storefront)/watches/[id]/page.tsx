@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, productJsonLd, type Crumb } from "@/lib/seo/json-ld";
 import { collectionPath } from "@/lib/util/slug";
 import { JsonLd } from "@/app/components/json-ld";
 import { cachedStoreSettings } from "@/lib/server/catalog";
-import { deliverySummary, paymentSummary } from "@/lib/util/store-copy";
+import { paymentSummary } from "@/lib/util/store-copy";
 import type { ItemDetails, ItemDetailsVariant } from "@/lib/api";
 
 type Params = Promise<{ id: string }>;
@@ -73,9 +73,14 @@ export default async function ProductPage({ params }: { params: Params }) {
   ];
 
   const settings = await cachedStoreSettings().catch(() => null);
-  const purchaseNotes = settings
-    ? [deliverySummary(settings), paymentSummary(settings)].filter(Boolean)
-    : [];
+  const delivery = settings
+    ? {
+        area: settings.deliveryArea,
+        deliveryFee: settings.deliveryFee,
+        freeDeliveryThreshold: settings.freeDeliveryThreshold,
+        payment: paymentSummary(settings),
+      }
+    : null;
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 pt-12 pb-24 md:px-12 lg:px-20">
@@ -85,7 +90,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <ProductDetails
         details={details}
-        purchaseNotes={purchaseNotes}
+        delivery={delivery}
         lowStockThreshold={settings?.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD}
       />
 

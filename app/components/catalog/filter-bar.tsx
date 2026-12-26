@@ -17,7 +17,7 @@ export function FilterBar({
   resultLabel: string;
 }) {
   return (
-    <section className="border-y border-border text-[11px] uppercase tracking-wider">
+    <section className="border-b border-border text-[11px] uppercase tracking-wider">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-2 md:px-12 lg:px-20">
         <div className="flex items-center gap-2 overflow-x-auto py-1">
           {filters.length === 0 ? (

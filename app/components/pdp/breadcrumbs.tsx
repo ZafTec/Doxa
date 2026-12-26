@@ -19,7 +19,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
                 transitionTypes={["nav-back"]}
                 className={
                   eyebrowBaseClassName +
-                  " text-muted-foreground transition-colors hover:text-foreground"
+                  " -my-3 py-3 text-muted-foreground transition-colors hover:text-foreground"
                 }
               >
                 {c.label}

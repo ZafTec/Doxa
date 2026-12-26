@@ -45,7 +45,7 @@ export function ProductImage({
         alt={fallbackAlt}
         fill
         sizes={sizes}
-        className="object-contain p-[8%]"
+        className="object-cover"
         priority={priority}
         unoptimized={!canOptimizeImage(resolved)}
       />

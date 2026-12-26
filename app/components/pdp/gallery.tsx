@@ -37,27 +37,26 @@ export function Gallery({
               aria-label={`View image ${i + 1}`}
               aria-current={isActive}
               className={
-                "relative size-[72px] overflow-hidden bg-muted p-1 transition-colors " +
+                "relative size-[72px] overflow-hidden bg-muted transition-colors " +
                 (isActive
                   ? "border-2 border-accent"
                   : "border border-border hover:border-muted-foreground")
               }
             >
-              <Image src={url} alt="" fill sizes="72px" className="object-contain" unoptimized={!canOptimizeImage(url)} />
+              <Image src={url} alt="" fill sizes="72px" className="object-cover" unoptimized={!canOptimizeImage(url)} />
             </button>
           );
         })}
       </div>
 
-      <div className="relative order-1 flex flex-1 items-center justify-center overflow-hidden bg-muted md:order-2 md:min-h-[560px]">
+      <div className="relative order-1 aspect-square w-full shrink-0 self-start md:w-auto md:flex-1 overflow-hidden bg-muted md:order-2">
         <ViewTransition name={`item-image-${placeholderKey}`} share="morph">
           <Image
             src={mainUrl}
             alt={slots.length > 1 ? `${title ?? `${brand} watch`}, image ${active + 1} of ${slots.length}` : (title ?? `${brand} watch`)}
-            width={560}
-            height={560}
-            sizes="(max-width: 768px) 100vw, 560px"
-            className="h-auto w-full max-w-[560px] object-contain"
+            fill
+            sizes="(max-width: 1024px) 100vw, 60vw"
+            className="object-cover"
             unoptimized={!canOptimizeImage(mainUrl)}
             priority
           />

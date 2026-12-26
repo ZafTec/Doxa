@@ -2,6 +2,9 @@ import type { PrismaClient } from "@/prisma/generated/client";
 import { badRequest } from "@/lib/server/errors";
 import type { StoreSettingsDto } from "./dto";
 import type { UpdateStoreSettingsDto } from "./schema";
+import { deliveryFeeFor } from "@/lib/util/delivery";
+
+export { deliveryFeeFor };
 
 type Db = Pick<PrismaClient, "storeSettings">;
 
@@ -60,15 +63,6 @@ export async function updateStoreSettings(
     create: { id: SETTINGS_ID, ...data },
   });
   return toStoreSettingsDto(row);
-}
-
-/** Delivery fee for a subtotal: free at or above the threshold, when there is one. */
-export function deliveryFeeFor(
-  settings: Pick<StoreSettingsDto, "deliveryFee" | "freeDeliveryThreshold">,
-  subtotal: number,
-): number {
-  if (settings.freeDeliveryThreshold !== null && subtotal >= settings.freeDeliveryThreshold) return 0;
-  return settings.deliveryFee;
 }
 
 /** Raw values for the admin settings form (bank transfer shows as set, even without instructions). */

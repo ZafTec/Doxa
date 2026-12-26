@@ -3,16 +3,16 @@
 import { startTransition, useState } from "react";
 import type { ItemDetails } from "@/lib/api";
 import { Gallery } from "./gallery";
-import { PurchasePanel } from "./purchase-panel";
+import { PurchasePanel, type Delivery } from "./purchase-panel";
 import { SpecList } from "./spec-list";
 
 export function ProductDetails({
   details,
-  purchaseNotes,
+  delivery,
   lowStockThreshold,
 }: {
   details: ItemDetails;
-  purchaseNotes: string[];
+  delivery: Delivery | null;
   lowStockThreshold: number;
 }) {
   const initialVariant =
@@ -40,7 +40,7 @@ export function ProductDetails({
           variants={details.variants}
           selectedVariantId={selectedVariant?.id}
           onVariantSelect={(id) => startTransition(() => setSelectedVariantId(id))}
-          purchaseNotes={purchaseNotes}
+          delivery={delivery}
           isDemo={details.isDemo}
           lowStockThreshold={lowStockThreshold}
         />

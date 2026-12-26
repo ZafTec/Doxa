@@ -23,7 +23,7 @@ export function IconButton({
     <button
       type="button"
       className={
-        "rounded text-foreground transition hover:bg-muted active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 " +
+        "inline-flex min-h-11 min-w-11 items-center justify-center rounded text-foreground transition hover:bg-muted active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 " +
         sizeClass[size] +
         " " +
         className

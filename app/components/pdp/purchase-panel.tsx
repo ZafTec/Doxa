@@ -4,10 +4,19 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { ItemDetailsVariant } from "@/lib/api";
 import { useCartStore, useUiStore } from "@/lib/store";
+import { deliveryFeeFor } from "@/lib/util/delivery";
 import { formatPriceWithCurrencyLabel } from "@/lib/util/money";
 import { stockLabel, stockLevel } from "@/lib/util/stock";
 import { Eyebrow } from "../ui/eyebrow";
 import { Button } from "../ui/button";
+import { PriceTicket } from "../price-ticket";
+
+export type Delivery = {
+  area: string;
+  deliveryFee: number;
+  freeDeliveryThreshold: number | null;
+  payment: string;
+};
 
 export type PurchasePanelProps = {
   itemId: string;
@@ -16,8 +25,8 @@ export type PurchasePanelProps = {
   variants: ItemDetailsVariant[];
   selectedVariantId: string | undefined;
   onVariantSelect: (id: string) => void;
-  /** Delivery and payment facts from store settings, e.g. "Delivery in Addis Ababa: ETB 150". */
-  purchaseNotes: string[];
+  /** From store settings; null when they could not be read. */
+  delivery: Delivery | null;
   isDemo: boolean;
   /** From Store settings: at or below this, shoppers see "Only N left". */
   lowStockThreshold: number;
@@ -30,7 +39,7 @@ export function PurchasePanel({
   variants,
   selectedVariantId,
   onVariantSelect,
-  purchaseNotes,
+  delivery,
   isDemo,
   lowStockThreshold,
 }: PurchasePanelProps) {
@@ -87,9 +96,12 @@ export function PurchasePanel({
         <p className="text-base text-muted-foreground">{displayDescription}</p>
       </div>
 
-      <div className="text-2xl font-medium tabular-nums">
-        {selected ? formatPriceWithCurrencyLabel(selected.price) : "Unavailable"}
-      </div>
+      {/* When the ticket below shows, it already states the price. */}
+      {!(delivery && canBuy) && (
+        <div className="text-2xl font-medium tabular-nums">
+          {selected ? formatPriceWithCurrencyLabel(selected.price) : "Unavailable"}
+        </div>
+      )}
 
       {variants.length > 0 && (
         <VariantPicker
@@ -133,13 +145,24 @@ export function PurchasePanel({
           </button>
         </div>
 
+        {delivery && selected && canBuy && (
+          <PriceTicket
+            watchLabel={quantity > 1 ? `${quantity} watches` : "Watch"}
+            watchAmount={selected.price * quantity}
+            deliveryArea={delivery.area}
+            deliveryFee={deliveryFeeFor(delivery, selected.price * quantity)}
+            note={[
+              delivery.payment,
+              delivery.freeDeliveryThreshold !== null ? "Delivery is worked out on your whole bag at checkout" : "",
+            ]
+              .filter(Boolean)
+              .join(". ")}
+          />
+        )}
+
         <Button size="lg" onClick={handleAdd} disabled={!canBuy} className="w-full">
           {canBuy ? "Add to bag" : selected && selected.stockQuantity > 0 ? "All in your bag" : "Sold out"}
         </Button>
-
-        {purchaseNotes.length > 0 && (
-          <p className="pt-2 text-center text-xs text-muted-foreground">{purchaseNotes.join(" · ")}</p>
-        )}
       </div>
     </section>
   );
@@ -170,7 +193,7 @@ function VariantPicker({
               onClick={() => onSelect(v.id)}
               disabled={out}
               className={
-                "flex items-center gap-2 border px-4 py-2 text-sm transition-colors " +
+                "flex min-h-11 items-center gap-2 border px-4 py-2 text-sm transition-colors " +
                 (isSelected
                   ? "border-accent bg-accent text-accent-foreground"
                   : "border-border text-foreground hover:border-muted-foreground") +

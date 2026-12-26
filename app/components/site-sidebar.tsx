@@ -51,6 +51,7 @@ export function SiteSidebar() {
         className="fixed inset-0 z-40 bg-black/40"
       />
       <motion.aside
+        inert={!open}
         initial={false}
         animate={{ transform: open ? "translateX(0%)" : "translateX(-100%)" }}
         transition={drawerSpring}
@@ -66,7 +67,7 @@ export function SiteSidebar() {
         <nav className="space-y-8">
           {sections.map((section) => (
             <div key={section.label}>
-              <Eyebrow as="h4" className="mb-4">
+              <Eyebrow as="p" className="mb-4">
                 {section.label}
               </Eyebrow>
               <ul className="space-y-3">

@@ -61,6 +61,7 @@ export function CartDrawer() {
       <motion.aside
         role="dialog"
         aria-label="Shopping bag"
+        inert={!open}
         initial={false}
         animate={{ transform: open ? "translateX(0%)" : "translateX(100%)" }}
         transition={drawerSpring}

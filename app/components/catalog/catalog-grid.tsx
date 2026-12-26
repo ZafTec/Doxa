@@ -8,7 +8,7 @@ export function CatalogGrid({ items, lowStockThreshold }: { items: ItemListItem[
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
         <p className="text-sm text-muted-foreground">No watches match this view.</p>
         <p className="text-xs text-muted-foreground">
-          The catalog will populate once the backend is seeded.
+          Try removing a filter or searching for something else.
         </p>
       </div>
     );
